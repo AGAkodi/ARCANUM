@@ -22,8 +22,8 @@ BB_BIN="$TC/bb/bb"
 
 case "$(uname -s)-$(uname -m)" in
   Darwin-arm64)   NARGO_ASSET="nargo-aarch64-apple-darwin.tar.gz";     BB_ASSET="barretenberg-arm64-darwin.tar.gz" ;;
-  Darwin-x86_64)  NARGO_ASSET="nargo-x86_64-apple-darwin.tar.gz";      BB_ASSET="barretenberg-x86_64-darwin.tar.gz" ;;
-  Linux-x86_64)   NARGO_ASSET="nargo-x86_64-unknown-linux-gnu.tar.gz"; BB_ASSET="barretenberg-x86_64-linux-gnu.tar.gz" ;;
+  Darwin-x86_64)  NARGO_ASSET="nargo-x86_64-apple-darwin.tar.gz";      BB_ASSET="barretenberg-amd64-darwin.tar.gz" ;;
+  Linux-x86_64)   NARGO_ASSET="nargo-x86_64-unknown-linux-gnu.tar.gz"; BB_ASSET="barretenberg-amd64-linux.tar.gz" ;;
   *) echo "Unsupported platform: $(uname -s)-$(uname -m). Install $NARGO_VER + $BB_VER manually into $TC." >&2; exit 1 ;;
 esac
 
