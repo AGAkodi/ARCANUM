@@ -89,10 +89,15 @@ export const TreasuryOverview: React.FC = () => {
   const [showSuccess, setShowSuccess] = useState(false);
 
   // Addition 2 — Read solvency proof hash from Soroban contract
+  // Attestations are stored per institution, so this asks about the connected
+  // wallet specifically. With no wallet there is nobody to ask about, which is
+  // not the same as "this institution has not attested" -- both render as no
+  // attestation and the badge stays unverified either way.
   const fetchSolvencyAttestation = async () => {
+    if (!walletAddress) return null;
     try {
       const sdk = await import('@stellar/stellar-sdk');
-      const { Contract, rpc, Account, TransactionBuilder } = sdk;
+      const { Contract, rpc, Account, TransactionBuilder, Address } = sdk;
       const server = new rpc.Server(CONTRACTS.sorobanRpcUrl);
       const contract = new Contract(CONTRACTS.verifier);
       
@@ -101,7 +106,12 @@ export const TreasuryOverview: React.FC = () => {
         fee: "100",
         networkPassphrase: CONTRACTS.networkPassphrase,
       })
-      .addOperation(contract.call("get_solvency_attestation"))
+      .addOperation(
+        contract.call(
+          "get_solvency_attestation",
+          Address.fromString(walletAddress).toScVal()
+        )
+      )
       .setTimeout(30)
       .build();
       
@@ -151,7 +161,9 @@ export const TreasuryOverview: React.FC = () => {
       setSolvencyAttestation(null);
     });
     return () => { active = false; };
-  }, []);
+  // Attestations are per institution, so switching wallets must not leave the
+  // previous one's record on screen.
+  }, [walletAddress]);
 
   // Addition 3 — "Generate Solvency Proof" button operations
   const generateSolvencyProof = async () => {
@@ -193,6 +205,9 @@ export const TreasuryOverview: React.FC = () => {
     const contract = new Contract(CONTRACTS.verifier);
     const operation = contract.call(
       'attest_solvency',
+      // The institution this attestation is filed under. The contract calls
+      // require_auth() on it, so the wallet must sign as this address.
+      Address.fromString(walletAddress).toScVal(),
       nativeToScVal(publicInputsToBytes(publicInputs), { type: 'bytes' }),
       nativeToScVal(proofBytes, { type: 'bytes' })
     );

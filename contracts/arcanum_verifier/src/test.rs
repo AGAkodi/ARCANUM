@@ -225,17 +225,52 @@ fn verify_payment_rejects_proof_built_against_a_doctored_sanctions_list() {
 #[test]
 fn attest_solvency_stores_and_returns_attestation() {
     let Setup { env, client } = setup();
+    let bank = Address::generate(&env);
 
-    assert_eq!(client.get_solvency_attestation(), None);
+    assert_eq!(client.get_solvency_attestation(&bank), None);
 
     let attestation = client.attest_solvency(
+        &bank,
         &load(&env, "solvency_circuit", "public_inputs"),
         &load(&env, "solvency_circuit", "proof"),
     );
     assert_eq!(attestation.proof_hash.len(), 32);
 
-    let stored = client.get_solvency_attestation().unwrap();
+    let stored = client.get_solvency_attestation(&bank).unwrap();
     assert_eq!(stored.proof_hash, attestation.proof_hash);
+}
+
+#[test]
+fn attestations_are_kept_per_institution() {
+    // The regression guard: under a single global key, the second bank's
+    // attestation silently replaced the first, and get_solvency_attestation
+    // returned whoever attested last regardless of who was asked about.
+    let Setup { env, client } = setup();
+    let bank_a = Address::generate(&env);
+    let bank_b = Address::generate(&env);
+
+    let a = client.attest_solvency(
+        &bank_a,
+        &load(&env, "solvency_circuit", "public_inputs"),
+        &load(&env, "solvency_circuit", "proof"),
+    );
+
+    // Move the ledger on so the second attestation carries a different
+    // timestamp, otherwise the two records would be indistinguishable.
+    env.ledger().set_timestamp(env.ledger().timestamp() + 3600);
+    let b = client.attest_solvency(
+        &bank_b,
+        &load(&env, "solvency_circuit", "public_inputs"),
+        &load(&env, "solvency_circuit", "proof"),
+    );
+
+    assert_eq!(client.get_solvency_attestation(&bank_a).unwrap(), a);
+    assert_eq!(client.get_solvency_attestation(&bank_b).unwrap(), b);
+    assert_ne!(a.timestamp, b.timestamp);
+
+    // An institution that never attested has nothing, rather than inheriting
+    // someone else's record.
+    assert_eq!(client.get_solvency_attestation(&Address::generate(&env)), None);
 }
 
 #[test]
@@ -245,6 +280,7 @@ fn wrong_circuit_proof_fails_against_other_vk() {
     // Solvency proof presented as a solvency attestation but against the
     // amount circuit's shape of inputs: use amount proof with solvency vk
     let result = client.try_attest_solvency(
+        &Address::generate(&env),
         &load(&env, "amount_circuit", "public_inputs"),
         &load(&env, "amount_circuit", "proof"),
     );

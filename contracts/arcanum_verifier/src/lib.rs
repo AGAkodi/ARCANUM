@@ -15,12 +15,15 @@ use soroban_sdk::{
 use ultrahonk_soroban_verifier::{UltraHonkVerifier, VkLoadError, PROOF_BYTES};
 
 #[contracttype]
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub enum DataKey {
     VkCompliance,
     VkAmount,
     VkSolvency,
-    Solvency,
+    /// Solvency attestation, keyed by the institution that posted it. Keyed
+    /// globally at first, which meant any institution silently overwrote every
+    /// other one's attestation, and the dashboard showed whoever attested last.
+    Solvency(Address),
     /// Commitment to the compliance authority's sanctions list. Pinned at
     /// deploy time alongside the VKs and immutable for the same reason.
     SanctionsRoot,
@@ -280,9 +283,14 @@ impl ArcanumVerifier {
     /// The balance sheet itself never leaves the prover.
     pub fn attest_solvency(
         env: Env,
+        institution: Address,
         public_inputs: Bytes,
         proof: Bytes,
     ) -> Result<SolvencyAttestation, Error> {
+        // Without this, anyone could post an attestation in an institution's
+        // name. The function previously took no caller identity at all.
+        institution.require_auth();
+
         Self::verify_with(
             &env,
             DataKey::VkSolvency,
@@ -298,17 +306,22 @@ impl ArcanumVerifier {
         };
         env.storage()
             .instance()
-            .set(&DataKey::Solvency, &attestation);
+            .set(&DataKey::Solvency(institution.clone()), &attestation);
+        // Institution goes in the topics so attestations can be filtered per
+        // institution; the data stays the proof hash and nothing else.
         env.events().publish(
-            (EVT, symbol_short!("solvency")),
+            (EVT, symbol_short!("solvency"), institution),
             attestation.proof_hash.clone(),
         );
         Ok(attestation)
     }
 
-    /// Latest solvency attestation, if any.
-    pub fn get_solvency_attestation(env: Env) -> Option<SolvencyAttestation> {
-        env.storage().instance().get(&DataKey::Solvency)
+    /// Latest solvency attestation posted by `institution`, if any.
+    pub fn get_solvency_attestation(
+        env: Env,
+        institution: Address,
+    ) -> Option<SolvencyAttestation> {
+        env.storage().instance().get(&DataKey::Solvency(institution))
     }
 }
 
