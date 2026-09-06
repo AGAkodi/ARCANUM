@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 .next
 out
+*.tsbuildinfo
 
 # This project uses pnpm (pnpm-lock.yaml). A stray `npm install` writes a
 # second lockfile that resolves differently, so keep it out of the repo.

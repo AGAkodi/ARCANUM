@@ -228,6 +228,22 @@ pnpm dev
 
 Open `http://localhost:3000`, connect Freighter (set to Testnet), fund your wallet at `lab.stellar.org/account/fund`, and send a payment.
 
+### Tests
+
+```bash
+pnpm test                      # TypeScript: proof byte-packing and address hashing
+cd contracts && cargo test     # Soroban contracts, incl. proof-replay regressions
+cd circuits/<name> && nargo test
+```
+
+`pnpm test` covers the seam between the browser prover and the contracts. Both
+`publicInputsToBytes` and `hashToField` are reproduced independently in Rust
+(`expect_field_at` and `recipient_field`), and a mismatch throws nowhere: the
+proof still verifies and the contract simply rejects every legitimate payment
+with `RecipientMismatch`. The tests compare against the checked-in circuit
+artifacts, which bb writes, so a bb or nargo bump that changes the encoding
+fails locally instead of in production.
+
 ## Toolchain (Circuits)
 
 Pinned versions — do not upgrade without redeploying the contract:
