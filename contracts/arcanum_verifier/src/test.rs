@@ -4,7 +4,7 @@ use super::*;
 use soroban_sdk::{
     testutils::{Address as _, Ledger},
     token::StellarAssetClient,
-    Bytes, Env,
+    Bytes, Env, String,
 };
 use std::{fs, path::Path, vec::Vec};
 
@@ -15,6 +15,21 @@ fn load(env: &Env, circuit: &str, file: &str) -> Bytes {
     let bytes: Vec<u8> = fs::read(&path)
         .unwrap_or_else(|e| panic!("failed to read {}: {e}", path.display()));
     Bytes::from_slice(env, &bytes)
+}
+
+/// The recipient the checked-in compliance proof is bound to.
+///
+/// Its hash occupies public-input slot 0 of
+/// `circuits/compliance_circuit/target/public_inputs`, so the contract's
+/// recipient cross-check only passes for this exact address. Regenerating the
+/// proof with a different `recipient_hash` means updating this constant.
+const BOUND_RECIPIENT: &str = "CB4ATHQC2I27L2LI7CGZGAHRJB26TBPSV4VMWCXKMZDNG63KNFBL6ORR";
+
+/// The amount the checked-in amount proof is bound to (public-input slot 0).
+const BOUND_AMOUNT: i128 = 250_000;
+
+fn bound_recipient(env: &Env) -> Address {
+    Address::from_string(&String::from_str(env, BOUND_RECIPIENT))
 }
 
 struct Setup<'a> {
@@ -46,7 +61,7 @@ fn verify_payment_transfers_and_returns_proof_hash() {
     let Setup { env, client } = setup();
 
     let sender = Address::generate(&env);
-    let recipient = Address::generate(&env);
+    let recipient = bound_recipient(&env);
 
     let sac = env.register_stellar_asset_contract_v2(Address::generate(&env));
     let token_id = sac.address();
@@ -74,7 +89,7 @@ fn verify_payment_rejects_corrupted_proof_and_moves_no_funds() {
     let Setup { env, client } = setup();
 
     let sender = Address::generate(&env);
-    let recipient = Address::generate(&env);
+    let recipient = bound_recipient(&env);
 
     let sac = env.register_stellar_asset_contract_v2(Address::generate(&env));
     let token_id = sac.address();
@@ -100,6 +115,68 @@ fn verify_payment_rejects_corrupted_proof_and_moves_no_funds() {
     );
 
     assert_eq!(result, Err(Ok(Error::ComplianceProofInvalid)));
+    let token = token::Client::new(&env, &token_id);
+    assert_eq!(token.balance(&sender), 1_000_000);
+    assert_eq!(token.balance(&recipient), 0);
+}
+
+// The two tests below are the regression guard for the proof-replay hole: before
+// the recipient and amount were bound into the proofs as public inputs, both of
+// these calls succeeded and moved real funds, because verification only ever
+// checked a proof against the public inputs handed in beside it.
+
+#[test]
+fn verify_payment_rejects_proof_bound_to_another_recipient() {
+    let Setup { env, client } = setup();
+
+    let sender = Address::generate(&env);
+    let someone_else = Address::generate(&env);
+
+    let sac = env.register_stellar_asset_contract_v2(Address::generate(&env));
+    let token_id = sac.address();
+    StellarAssetClient::new(&env, &token_id).mint(&sender, &1_000_000);
+
+    let result = client.try_verify_payment(
+        &sender,
+        &someone_else,
+        &token_id,
+        &BOUND_AMOUNT,
+        &load(&env, "compliance_circuit", "public_inputs"),
+        &load(&env, "compliance_circuit", "proof"),
+        &load(&env, "amount_circuit", "public_inputs"),
+        &load(&env, "amount_circuit", "proof"),
+    );
+
+    assert_eq!(result, Err(Ok(Error::RecipientMismatch)));
+    let token = token::Client::new(&env, &token_id);
+    assert_eq!(token.balance(&sender), 1_000_000);
+    assert_eq!(token.balance(&someone_else), 0);
+}
+
+#[test]
+fn verify_payment_rejects_amount_not_matching_proof() {
+    let Setup { env, client } = setup();
+
+    let sender = Address::generate(&env);
+    let recipient = bound_recipient(&env);
+
+    let sac = env.register_stellar_asset_contract_v2(Address::generate(&env));
+    let token_id = sac.address();
+    StellarAssetClient::new(&env, &token_id).mint(&sender, &1_000_000);
+
+    // The proof says 250_000; try to move four times that with it.
+    let result = client.try_verify_payment(
+        &sender,
+        &recipient,
+        &token_id,
+        &1_000_000,
+        &load(&env, "compliance_circuit", "public_inputs"),
+        &load(&env, "compliance_circuit", "proof"),
+        &load(&env, "amount_circuit", "public_inputs"),
+        &load(&env, "amount_circuit", "proof"),
+    );
+
+    assert_eq!(result, Err(Ok(Error::AmountMismatch)));
     let token = token::Client::new(&env, &token_id);
     assert_eq!(token.balance(&sender), 1_000_000);
     assert_eq!(token.balance(&recipient), 0);

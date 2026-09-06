@@ -1,3 +1,5 @@
-amount = "5000"
-balance = "10000"
+# amount must match the value the contract tests transfer (250_000 stroops),
+# because the amount is now a public input the contract cross-checks.
+amount = "250000"
+balance = "1000000"
 min_amount = "1"

@@ -65,6 +65,14 @@ pub enum Error {
     InsufficientBalance = 8,
     /// Pool token was never configured (constructor did not run).
     TokenNotSet = 9,
+    /// Public inputs blob is shorter than the field element it must contain.
+    PublicInputsMalformed = 10,
+    /// The compliance proof was produced for a different recipient.
+    RecipientMismatch = 11,
+    /// The amount proof was produced for a different amount.
+    AmountMismatch = 12,
+    /// Amount will not fit the circuit's u64.
+    AmountOutOfRange = 13,
 }
 
 const EVT: Symbol = symbol_short!("arcpool");
@@ -94,6 +102,49 @@ impl ArcanumPool {
         let vk_bytes: Bytes = env.storage().instance().get(&key).ok_or(Error::VkNotSet)?;
         let verifier = UltraHonkVerifier::new(env, &vk_bytes).map_err(|_| Error::VkInvalid)?;
         verifier.verify(env, proof, public_inputs).map_err(|_| failure)
+    }
+
+    /// The field element the prover puts at public-input slot 0 of the
+    /// compliance proof, for a given recipient.
+    ///
+    /// Must reproduce `hashToField` in `src/lib/zkProver.ts` byte for byte:
+    /// SHA-256 over the recipient's strkey, truncated to 31 bytes so the value
+    /// stays below the BN254 modulus, left-padded into a 32-byte field element.
+    fn recipient_field(env: &Env, recipient: &Address) -> [u8; 32] {
+        let strkey: Bytes = recipient.to_string().to_bytes();
+        let digest = env.crypto().sha256(&strkey).to_array();
+        let mut field = [0u8; 32];
+        field[1..32].copy_from_slice(&digest[..31]);
+        field
+    }
+
+    /// Compare the first 32 bytes of a public-inputs blob against an expected
+    /// field element.
+    fn expect_first_field(
+        inputs: &Bytes,
+        expected: &[u8; 32],
+        on_mismatch: Error,
+    ) -> Result<(), Error> {
+        if inputs.len() < 32 {
+            return Err(Error::PublicInputsMalformed);
+        }
+        for i in 0..32u32 {
+            if inputs.get(i).unwrap_or(0) != expected[i as usize] {
+                return Err(on_mismatch);
+            }
+        }
+        Ok(())
+    }
+
+    /// Slot 0 of the amount proof. The circuit takes a `u64`, so it sits in the
+    /// low 8 bytes of a big-endian 32-byte field element.
+    fn amount_field(amount: i128) -> Result<[u8; 32], Error> {
+        if amount < 0 || amount > u64::MAX as i128 {
+            return Err(Error::AmountOutOfRange);
+        }
+        let mut field = [0u8; 32];
+        field[24..32].copy_from_slice(&(amount as u64).to_be_bytes());
+        Ok(field)
     }
 
     fn proof_hash(env: &Env, a: &Bytes, b: &Bytes) -> BytesN<32> {
@@ -186,6 +237,23 @@ impl ArcanumPool {
         if amount <= 0 {
             return Err(Error::InvalidAmount);
         }
+
+        // Bind each proof to THIS transfer before trusting it. Verification
+        // alone only shows the proof matches the public inputs handed in with
+        // it, and the caller supplies both — so an unbound proof made once for a
+        // clean recipient and a small amount replays against any other
+        // recipient or amount. These two checks are what make the guarantees
+        // per-transaction rather than per-proof.
+        Self::expect_first_field(
+            &compliance_inputs,
+            &Self::recipient_field(&env, &recipient),
+            Error::RecipientMismatch,
+        )?;
+        Self::expect_first_field(
+            &amount_inputs,
+            &Self::amount_field(amount)?,
+            Error::AmountMismatch,
+        )?;
 
         Self::verify_with(
             &env,

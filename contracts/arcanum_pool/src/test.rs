@@ -4,7 +4,7 @@ use super::*;
 use soroban_sdk::{
     testutils::{Address as _, Ledger},
     token::StellarAssetClient,
-    Address, Bytes, Env,
+    Address, Bytes, Env, String,
 };
 use std::{fs, path::Path, vec::Vec};
 
@@ -15,6 +15,22 @@ fn load(env: &Env, circuit: &str, file: &str) -> Bytes {
     let bytes: Vec<u8> =
         fs::read(&path).unwrap_or_else(|e| panic!("failed to read {}: {e}", path.display()));
     Bytes::from_slice(env, &bytes)
+}
+
+/// The recipient the checked-in compliance proof is bound to.
+///
+/// Its hash occupies public-input slot 0 of
+/// `circuits/compliance_circuit/target/public_inputs`, so the contract's
+/// recipient cross-check only passes for this exact address. Regenerating the
+/// proof with a different `recipient_hash` in Prover.toml means changing this
+/// constant to match.
+const BOUND_RECIPIENT: &str = "CB4ATHQC2I27L2LI7CGZGAHRJB26TBPSV4VMWCXKMZDNG63KNFBL6ORR";
+
+/// The amount the checked-in amount proof is bound to (public-input slot 0).
+const BOUND_AMOUNT: i128 = 250_000;
+
+fn bound_recipient(env: &Env) -> Address {
+    Address::from_string(&String::from_str(env, BOUND_RECIPIENT))
 }
 
 struct Setup<'a> {
@@ -68,7 +84,7 @@ fn shielded_transfer_moves_internal_balance_without_touching_ledger() {
         },
         sender,
     ) = setup();
-    let recipient = Address::generate(&env);
+    let recipient = bound_recipient(&env);
 
     client.deposit(&sender, &1_000_000);
     let contract_token_before = token.balance(&client.address);
@@ -87,8 +103,8 @@ fn shielded_transfer_moves_internal_balance_without_touching_ledger() {
     // internal balances updated
     assert_eq!(client.get_shielded_balance(&sender), 750_000);
     assert_eq!(client.get_shielded_balance(&recipient), 250_000);
-    // NOTHING moved on the public ledger: no wallet received tokens, pool custody
-    // is unchanged.
+    // NOTHING moved on the public ledger: the recipient received no token, and
+    // pool custody is unchanged.
     assert_eq!(token.balance(&recipient), 0);
     assert_eq!(token.balance(&client.address), contract_token_before);
 }
@@ -101,7 +117,7 @@ fn shielded_transfer_rejects_corrupted_proof_and_moves_no_balance() {
         },
         sender,
     ) = setup();
-    let recipient = Address::generate(&env);
+    let recipient = bound_recipient(&env);
 
     client.deposit(&sender, &1_000_000);
 
@@ -137,7 +153,7 @@ fn shielded_transfer_rejects_insufficient_balance() {
         },
         sender,
     ) = setup();
-    let recipient = Address::generate(&env);
+    let recipient = bound_recipient(&env);
 
     // deposit less than we try to send
     client.deposit(&sender, &100_000);
@@ -154,6 +170,58 @@ fn shielded_transfer_rejects_insufficient_balance() {
 
     assert_eq!(result, Err(Ok(Error::InsufficientBalance)));
     assert_eq!(client.get_shielded_balance(&sender), 100_000);
+    assert_eq!(client.get_shielded_balance(&recipient), 0);
+}
+
+// The two tests below are the regression guard for the proof-replay hole: before
+// the recipient and amount were bound into the proofs as public inputs, both of
+// these calls succeeded, because verification only ever checked the proof
+// against the public inputs handed in beside it, never against the payment.
+
+#[test]
+fn shielded_transfer_rejects_proof_bound_to_another_recipient() {
+    let (Setup { env, client, .. }, sender) = setup();
+    let someone_else = Address::generate(&env);
+
+    client.deposit(&sender, &1_000_000);
+
+    // A perfectly valid compliance proof, replayed against a recipient it was
+    // never generated for.
+    let result = client.try_shielded_transfer(
+        &sender,
+        &someone_else,
+        &BOUND_AMOUNT,
+        &load(&env, "compliance_circuit", "public_inputs"),
+        &load(&env, "compliance_circuit", "proof"),
+        &load(&env, "amount_circuit", "public_inputs"),
+        &load(&env, "amount_circuit", "proof"),
+    );
+
+    assert_eq!(result, Err(Ok(Error::RecipientMismatch)));
+    assert_eq!(client.get_shielded_balance(&sender), 1_000_000);
+    assert_eq!(client.get_shielded_balance(&someone_else), 0);
+}
+
+#[test]
+fn shielded_transfer_rejects_amount_not_matching_proof() {
+    let (Setup { env, client, .. }, sender) = setup();
+    let recipient = bound_recipient(&env);
+
+    client.deposit(&sender, &1_000_000);
+
+    // The proof says 250_000; try to move four times that with it.
+    let result = client.try_shielded_transfer(
+        &sender,
+        &recipient,
+        &1_000_000,
+        &load(&env, "compliance_circuit", "public_inputs"),
+        &load(&env, "compliance_circuit", "proof"),
+        &load(&env, "amount_circuit", "public_inputs"),
+        &load(&env, "amount_circuit", "proof"),
+    );
+
+    assert_eq!(result, Err(Ok(Error::AmountMismatch)));
+    assert_eq!(client.get_shielded_balance(&sender), 1_000_000);
     assert_eq!(client.get_shielded_balance(&recipient), 0);
 }
 

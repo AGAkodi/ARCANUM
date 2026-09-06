@@ -49,6 +49,14 @@ pub enum Error {
     AmountProofInvalid = 6,
     /// Cryptographic verification of the solvency proof failed.
     SolvencyProofInvalid = 7,
+    /// Public inputs blob is shorter than the field element it must contain.
+    PublicInputsMalformed = 8,
+    /// The compliance proof was produced for a different recipient.
+    RecipientMismatch = 9,
+    /// The amount proof was produced for a different amount.
+    AmountMismatch = 10,
+    /// Amount is negative or will not fit the circuit's u64.
+    AmountOutOfRange = 11,
 }
 
 const EVT: Symbol = symbol_short!("arcanum");
@@ -84,6 +92,52 @@ impl ArcanumVerifier {
         verifier
             .verify(env, proof, public_inputs)
             .map_err(|_| failure)
+    }
+
+    /// The field element the prover puts at public-input slot 0 of the
+    /// compliance proof, for a given recipient.
+    ///
+    /// This must reproduce `hashToField` in `src/lib/zkProver.ts` byte for byte:
+    /// SHA-256 over the recipient's strkey, truncated to 31 bytes so the value
+    /// is always below the BN254 modulus, then left-padded into a 32-byte field
+    /// element. Truncating to 31 is what forces the leading zero byte.
+    ///
+    /// If these two ever drift apart, every legitimate payment is rejected
+    /// rather than silently allowed, which is the safe direction — but the
+    /// round-trip test in test.rs exists so it is caught before deploy.
+    fn recipient_field(env: &Env, recipient: &Address) -> [u8; 32] {
+        let strkey: Bytes = recipient.to_string().to_bytes();
+        let digest = env.crypto().sha256(&strkey).to_array();
+        let mut field = [0u8; 32];
+        field[1..32].copy_from_slice(&digest[..31]);
+        field
+    }
+
+    /// Compare the first 32 bytes of a public-inputs blob against an expected
+    /// field element.
+    fn expect_first_field(inputs: &Bytes, expected: &[u8; 32], on_mismatch: Error) -> Result<(), Error> {
+        if inputs.len() < 32 {
+            return Err(Error::PublicInputsMalformed);
+        }
+        for i in 0..32u32 {
+            // `get` is safe here: the length was just checked.
+            if inputs.get(i).unwrap_or(0) != expected[i as usize] {
+                return Err(on_mismatch);
+            }
+        }
+        Ok(())
+    }
+
+    /// The field element the prover puts at public-input slot 0 of the amount
+    /// proof. The circuit takes a `u64`, so it lands in the low 8 bytes of a
+    /// big-endian 32-byte field element.
+    fn amount_field(amount: i128) -> Result<[u8; 32], Error> {
+        if amount < 0 || amount > u64::MAX as i128 {
+            return Err(Error::AmountOutOfRange);
+        }
+        let mut field = [0u8; 32];
+        field[24..32].copy_from_slice(&(amount as u64).to_be_bytes());
+        Ok(field)
     }
 
     fn proof_hash(env: &Env, a: &Bytes, b: &Bytes) -> BytesN<32> {
@@ -136,6 +190,26 @@ impl ArcanumVerifier {
         amount_proof: Bytes,
     ) -> Result<BytesN<32>, Error> {
         sender.require_auth();
+
+        // Bind each proof to THIS payment before trusting it.
+        //
+        // Verifying a proof only shows it is internally consistent with the
+        // public inputs handed in alongside it. Both are supplied by the caller,
+        // so without these two checks a proof generated once for a clean
+        // recipient and a small amount verifies just as happily when replayed
+        // against a sanctioned recipient or a larger amount. Cross-checking the
+        // proof's public inputs against the call's own arguments is what makes
+        // the compliance and range guarantees per-transaction.
+        Self::expect_first_field(
+            &compliance_inputs,
+            &Self::recipient_field(&env, &recipient),
+            Error::RecipientMismatch,
+        )?;
+        Self::expect_first_field(
+            &amount_inputs,
+            &Self::amount_field(amount)?,
+            Error::AmountMismatch,
+        )?;
 
         Self::verify_with(
             &env,
