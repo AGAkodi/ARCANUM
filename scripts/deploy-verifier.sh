@@ -51,7 +51,8 @@ CONTRACT_ID="$(stellar contract deploy \
   -- \
   --vk_compliance "$VK_C_HEX" \
   --vk_amount "$VK_A_HEX" \
-  --vk_solvency "$VK_S_HEX")"
+  --vk_solvency "$VK_S_HEX" \
+    --sanctions_root "$SANCTIONS_ROOT")"
 
 echo ""
 echo "✓ arcanum_verifier deployed:"

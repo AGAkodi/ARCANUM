@@ -37,8 +37,8 @@ guarantee that checks passed, not access to client records.
 - **Full pipeline works on Stellar testnet**: browser proving via bb.js →
   Freighter signing → Soroban on-chain verification, returning real tx hashes.
 - **Two contracts deployed on testnet**:
-  - ZK payment verifier — `CAHC6LH4MWQXFSZ7Z4UNY3ZCHGU4III6SKA5YKKXMTIMARYIO72PMCXV`
-  - Shielded pool (`arcanum_pool`) — `CCC3C2GXO7F57LWXBDXNE423WUC2ZJBRPMZ2O2Y6WVEVJZQ676MIE27B`
+  - ZK payment verifier — `CDNGM36YHNVOZGMEWUGOCQ6G5WVUSRWUVPWTFYQUV6RBMXIJHLH2GJ7T`
+  - Shielded pool (`arcanum_pool`) — `CD7NWAQOZNI3PG22AMXDMDK3LFCNWSJBBH46NDMTLJNV7B4FPXAGIKQQ`
 - **Privacy property proven on-chain**: a shielded transfer of 40 XLM emitted only
   a proof-hash event and left the recipient's wallet balance unchanged — no amount,
   sender, or recipient on the ledger. Deposit → shielded transfer → withdraw cycle

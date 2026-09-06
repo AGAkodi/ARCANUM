@@ -38,7 +38,7 @@ Direct answer to each point in the Stellar team's review:
 - [x] nargo test 3/3 — amount circuit
 - [x] Full pipeline: browser proving (bb.js) → Freighter signing → testnet contract verification
 - [x] Real-vs-Simulated README table
-- [x] Contract deployed at `CAHC6LH4MWQXFSZ7Z4UNY3ZCHGU4III6SKA5YKKXMTIMARYIO72PMCXV`
+- [x] Contract deployed at `CDNGM36YHNVOZGMEWUGOCQ6G5WVUSRWUVPWTFYQUV6RBMXIJHLH2GJ7T`
 
 ---
 
@@ -75,7 +75,7 @@ Withdraw:  Pool releases funds to recipient wallet (visible but amount is separa
   - [x] insufficient-balance transfer rejected
   - [x] overdraw withdrawal rejected
 - [x] Build: `cargo build -p arcanum_pool --target wasm32v1-none --release` (SDK 26 requires `wasm32v1-none`, not the older `wasm32-unknown-unknown`) → 51,705 byte wasm
-- [x] Deploy to Stellar testnet — deployed `CCC3C2GXO7F57LWXBDXNE423WUC2ZJBRPMZ2O2Y6WVEVJZQ676MIE27B` via `scripts/deploy-pool.sh`
+- [x] Deploy to Stellar testnet — deployed `CD7NWAQOZNI3PG22AMXDMDK3LFCNWSJBBH46NDMTLJNV7B4FPXAGIKQQ` via `scripts/deploy-pool.sh`
 - [x] Save pool contract address to `src/config/contracts.ts` (`pool: 'CCC3C2GX…E27B'`)
 - [x] **On-chain privacy test passed**: deposit 100 → shielded_transfer 40 (only proof-hash event, recipient wallet delta 0) → withdraw 60. Internal balances tracked exactly.
 

@@ -37,10 +37,26 @@ ZK is load-bearing in this project, not a label in the README. Here is exactly w
 
 ### Circuit 1 — Compliance / Sanctions Check
 
-* **Private inputs**: recipient address hash, Merkle path through sanctions list
-* **Public inputs**: sanctions list Merkle root
-* **Proves**: recipient address is NOT on the sanctions list
-* **What stays hidden**: the actual recipient address — never appears on-chain
+* **Private inputs**: the sanctions register (10 hashed entries)
+* **Public inputs**: recipient address hash, plus a Pedersen commitment over the
+  register the proof was built with
+* **Proves**: the recipient is not on the register, *and* the register used was
+  the authority's real one
+* **How the register is anchored**: the contract stores the authority's
+  commitment at deploy time and rejects any proof whose commitment differs. The
+  list is a private input, so without this a sender could delete themselves from
+  it and still produce a valid proof. Check the pinned value yourself with
+  `sanctions_root()` on either contract.
+* **What stays hidden**: the register's contents never travel with a payment —
+  only its commitment does. The recipient hash is public so the contract can bind
+  the proof to the payment it authorizes; the recipient address is already a
+  public argument of the call, so this discloses nothing further.
+* **Honest scope**: this anchors a fixed-size 10-entry register, which suits a
+  demo. A real OFAC list has thousands of entries and cannot be fed through the
+  circuit whole — that needs non-membership against a sorted or sparse Merkle
+  tree, where the prover supplies a short path. Note that a plain Merkle root
+  does *not* give non-membership: "my computed root differs from the real root"
+  is satisfied by any garbage path.
 
 ### Circuit 2 — Amount Range Proof
 
@@ -114,9 +130,9 @@ Withdraw:  arcanum_pool ──(visible)──▶ wallet   (debits internal balan
 
 | Contract | Address |
 | :--- | :--- |
-| ZK Payment Verifier | CAHC6LH4MWQXFSZ7Z4UNY3ZCHGU4III6SKA5YKKXMTIMARYIO72PMCXV |
-| Solvency Attestation | CAHC6LH4MWQXFSZ7Z4UNY3ZCHGU4III6SKA5YKKXMTIMARYIO72PMCXV |
-| Shielded Pool (`arcanum_pool`) | CCC3C2GXO7F57LWXBDXNE423WUC2ZJBRPMZ2O2Y6WVEVJZQ676MIE27B |
+| ZK Payment Verifier | CDNGM36YHNVOZGMEWUGOCQ6G5WVUSRWUVPWTFYQUV6RBMXIJHLH2GJ7T |
+| Solvency Attestation | CDNGM36YHNVOZGMEWUGOCQ6G5WVUSRWUVPWTFYQUV6RBMXIJHLH2GJ7T |
+| Shielded Pool (`arcanum_pool`) | CD7NWAQOZNI3PG22AMXDMDK3LFCNWSJBBH46NDMTLJNV7B4FPXAGIKQQ |
 
 Verification keys (VKs) are stored immutably in the contract. Changing a circuit requires redeploying.
 
@@ -189,14 +205,20 @@ bash scripts/setup-toolchain.sh
 
 ### Environment variables
 
-Create `.env.local`:
+```bash
+cp .env.example .env.local
+```
+
+There is exactly one:
 
 ```env
-NEXT_PUBLIC_STELLAR_NETWORK=testnet
-NEXT_PUBLIC_VERIFIER_CONTRACT_ID=CAHC6LH4MWQXFSZ7Z4UNY3ZCHGU4III6SKA5YKKXMTIMARYIO72PMCXV
-NEXT_PUBLIC_HORIZON_URL=https://horizon-testnet.stellar.org
-NEXT_PUBLIC_SOROBAN_RPC_URL=https://soroban-testnet.stellar.org
+NEXT_PUBLIC_STELLAR_NETWORK=testnet   # testnet | mainnet
 ```
+
+Contract addresses, the Soroban RPC and Horizon URLs are **not** environment
+variables. They live in `src/config/contracts.ts`, keyed per network, so the one
+setting above swaps all of them together. Keeping them out of the environment
+means a deployment cannot end up pointed at a half-updated set of addresses.
 
 ### Run
 

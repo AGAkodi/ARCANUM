@@ -59,7 +59,8 @@ CONTRACT_ID="$(stellar contract deploy \
   -- \
   --token "$TOKEN" \
   --vk_compliance "$VK_C_HEX" \
-  --vk_amount "$VK_A_HEX")"
+  --vk_amount "$VK_A_HEX" \
+    --sanctions_root "$SANCTIONS_ROOT")"
 
 echo ""
 echo "✓ arcanum_pool deployed:"
