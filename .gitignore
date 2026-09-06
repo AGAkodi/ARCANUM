@@ -11,6 +11,11 @@ node_modules
 .next
 out
 
+# This project uses pnpm (pnpm-lock.yaml). A stray `npm install` writes a
+# second lockfile that resolves differently, so keep it out of the repo.
+package-lock.json
+yarn.lock
+
 # Vite leftovers (no longer used)
 dist
 dist-ssr
