@@ -1,9 +1,12 @@
 # recipient_hash = sha256("CB4ATHQC2I27L2LI7CGZGAHRJB26TBPSV4VMWCXKMZDNG63KNFBL6ORR")
 # truncated to 31 bytes, matching hashToField() in src/lib/zkProver.ts.
 #
-# A contract address rather than a G-account so the verifier's real
-# token::transfer lands without needing a trustline in tests. The contract
-# hashes Address::to_string(), which is the strkey either way, so the binding
-# logic is identical for both address types.
+# sanctions_list is the PRODUCTION register, exactly as buildSanctionsList()
+# assembles it in src/services/stellarZkService.ts: one hashed sanctioned
+# address followed by 0xdead0000..0xdead0008 fillers. The commitment this
+# yields is what gets pinned into both contracts at deploy time, so the tests
+# and the deployed configuration agree on one list. Change the register in the
+# frontend and this file, the fixtures, and the deployed root all have to move
+# together.
 recipient_hash = "253212281161552693200057390258755969984643995811659135724634186176696561559"
-sanctions_list = ["1001", "1002", "1003", "1004", "1005", "1006", "1007", "1008", "1009", "1010"]
+sanctions_list = ["51718594580391730573968156418756440012558914976984250947535960618869348898","3735879680","3735879681","3735879682","3735879683","3735879684","3735879685","3735879686","3735879687","3735879688"]

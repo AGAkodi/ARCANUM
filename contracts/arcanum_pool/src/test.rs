@@ -4,7 +4,7 @@ use super::*;
 use soroban_sdk::{
     testutils::{Address as _, Ledger},
     token::StellarAssetClient,
-    Address, Bytes, Env, String,
+    Address, Bytes, BytesN, Env, String,
 };
 use std::{fs, path::Path, vec::Vec};
 
@@ -24,6 +24,14 @@ fn load(env: &Env, circuit: &str, file: &str) -> Bytes {
 /// recipient cross-check only passes for this exact address. Regenerating the
 /// proof with a different `recipient_hash` in Prover.toml means changing this
 /// constant to match.
+/// Commitment over the sanctions list the checked-in compliance proof was built
+/// with (public-input slot 1). The contract stores this at deploy time and
+/// refuses any proof built against a different list.
+const SANCTIONS_ROOT: [u8; 32] = [
+    0x01, 0x55, 0xcd, 0xc4, 0x69, 0x78, 0xb7, 0x46, 0x80, 0xdd, 0x75, 0x20, 0x1c, 0xab, 0xf6, 0x0a,
+    0x2d, 0x2f, 0x64, 0x1d, 0x94, 0x24, 0x7c, 0xbe, 0x31, 0x57, 0xc3, 0xf7, 0xd3, 0xde, 0x33, 0x66,
+];
+
 const BOUND_RECIPIENT: &str = "CB4ATHQC2I27L2LI7CGZGAHRJB26TBPSV4VMWCXKMZDNG63KNFBL6ORR";
 
 /// The amount the checked-in amount proof is bound to (public-input slot 0).
@@ -54,7 +62,11 @@ fn setup() -> (Setup<'static>, Address) {
     let vk_compliance = load(&env, "compliance_circuit", "vk");
     let vk_amount = load(&env, "amount_circuit", "vk");
 
-    let contract_id = env.register(ArcanumPool, (token_id.clone(), vk_compliance, vk_amount));
+    let sanctions_root = BytesN::from_array(&env, &SANCTIONS_ROOT);
+    let contract_id = env.register(
+        ArcanumPool,
+        (token_id.clone(), vk_compliance, vk_amount, sanctions_root),
+    );
     let client = ArcanumPoolClient::new(&env, &contract_id);
     let token = token::Client::new(&env, &token_id);
 
@@ -223,6 +235,32 @@ fn shielded_transfer_rejects_amount_not_matching_proof() {
     assert_eq!(result, Err(Ok(Error::AmountMismatch)));
     assert_eq!(client.get_shielded_balance(&sender), 1_000_000);
     assert_eq!(client.get_shielded_balance(&recipient), 0);
+}
+
+#[test]
+fn shielded_transfer_rejects_proof_built_against_a_doctored_sanctions_list() {
+    // `proof_doctored` is a genuine, cryptographically valid proof over the same
+    // circuit and the same recipient, but built with entry 1005 swapped out --
+    // a sender quietly deleting a sanctioned party from the register. It passes
+    // UltraHonk verification. Only the commitment in public-input slot 1
+    // betrays it, which is why the contract pins the authority's commitment at
+    // deploy time and compares against it.
+    let (Setup { env, client, .. }, sender) = setup();
+    let recipient = bound_recipient(&env);
+
+    client.deposit(&sender, &1_000_000);
+
+    let result = client.try_shielded_transfer(
+        &sender,
+        &recipient,
+        &BOUND_AMOUNT,
+        &load(&env, "compliance_circuit", "public_inputs_doctored"),
+        &load(&env, "compliance_circuit", "proof_doctored"),
+        &load(&env, "amount_circuit", "public_inputs"),
+        &load(&env, "amount_circuit", "proof"),
+    );
+
+    assert_eq!(result, Err(Ok(Error::SanctionsRootMismatch)));
 }
 
 #[test]

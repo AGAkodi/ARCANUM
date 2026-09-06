@@ -41,6 +41,9 @@ pub enum DataKey {
     Token,
     /// Per-address internal shielded balance.
     Balance(Address),
+    /// Commitment to the compliance authority's sanctions list. Pinned at
+    /// deploy time alongside the VKs and immutable for the same reason.
+    SanctionsRoot,
 }
 
 #[contracterror]
@@ -73,6 +76,10 @@ pub enum Error {
     AmountMismatch = 12,
     /// Amount will not fit the circuit's u64.
     AmountOutOfRange = 13,
+    /// Constructor never stored a sanctions commitment.
+    SanctionsRootNotSet = 14,
+    /// The compliance proof was built against a different sanctions list.
+    SanctionsRootMismatch = 15,
 }
 
 const EVT: Symbol = symbol_short!("arcpool");
@@ -118,18 +125,20 @@ impl ArcanumPool {
         field
     }
 
-    /// Compare the first 32 bytes of a public-inputs blob against an expected
-    /// field element.
-    fn expect_first_field(
+    /// Compare one 32-byte field element of a public-inputs blob against an
+    /// expected value. `slot` is the field index, not a byte offset.
+    fn expect_field_at(
         inputs: &Bytes,
+        slot: u32,
         expected: &[u8; 32],
         on_mismatch: Error,
     ) -> Result<(), Error> {
-        if inputs.len() < 32 {
+        let start = slot * 32;
+        if inputs.len() < start + 32 {
             return Err(Error::PublicInputsMalformed);
         }
         for i in 0..32u32 {
-            if inputs.get(i).unwrap_or(0) != expected[i as usize] {
+            if inputs.get(start + i).unwrap_or(0) != expected[i as usize] {
                 return Err(on_mismatch);
             }
         }
@@ -183,6 +192,7 @@ impl ArcanumPool {
         token: Address,
         vk_compliance: Bytes,
         vk_amount: Bytes,
+        sanctions_root: BytesN<32>,
     ) -> Result<(), Error> {
         if env.storage().instance().has(&DataKey::Token) {
             return Err(Error::AlreadyInitialized);
@@ -190,7 +200,19 @@ impl ArcanumPool {
         env.storage().instance().set(&DataKey::Token, &token);
         Self::store_vk(&env, DataKey::VkCompliance, &vk_compliance)?;
         Self::store_vk(&env, DataKey::VkAmount, &vk_amount)?;
+        env.storage()
+            .instance()
+            .set(&DataKey::SanctionsRoot, &sanctions_root);
         Ok(())
+    }
+
+    /// The pinned sanctions commitment, exposed so anyone can check it against
+    /// the register the compliance authority publishes.
+    pub fn sanctions_root(env: Env) -> Result<BytesN<32>, Error> {
+        env.storage()
+            .instance()
+            .get(&DataKey::SanctionsRoot)
+            .ok_or(Error::SanctionsRootNotSet)
     }
 
     /// Move `amount` of the pool token from `from` into the pool, crediting the
@@ -244,13 +266,29 @@ impl ArcanumPool {
         // clean recipient and a small amount replays against any other
         // recipient or amount. These two checks are what make the guarantees
         // per-transaction rather than per-proof.
-        Self::expect_first_field(
+        Self::expect_field_at(
             &compliance_inputs,
+            0,
             &Self::recipient_field(&env, &recipient),
             Error::RecipientMismatch,
         )?;
-        Self::expect_first_field(
+        // Slot 1 is the circuit's commitment over the sanctions list it used.
+        // The list is a private input, so without this a sender could omit
+        // themselves from it and still produce a valid proof.
+        let root: BytesN<32> = env
+            .storage()
+            .instance()
+            .get(&DataKey::SanctionsRoot)
+            .ok_or(Error::SanctionsRootNotSet)?;
+        Self::expect_field_at(
+            &compliance_inputs,
+            1,
+            &root.to_array(),
+            Error::SanctionsRootMismatch,
+        )?;
+        Self::expect_field_at(
             &amount_inputs,
+            0,
             &Self::amount_field(amount)?,
             Error::AmountMismatch,
         )?;

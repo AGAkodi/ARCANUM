@@ -9,6 +9,10 @@
 #   token         — the pool's custody token (native XLM SAC, from contracts.ts)
 #   vk_compliance — compliance circuit VK bytes
 #   vk_amount     — amount circuit VK bytes
+#   sanctions_root — commitment over the compliance authority's register
+#     (immutable, same reasoning as the VKs). It is public input slot 1 of the
+#     compliance proof, read straight from the generated artifact so a
+#     regenerated circuit and a redeploy cannot disagree.
 #
 # Usage:
 #   bash scripts/deploy-pool.sh                              # testnet (default)
@@ -27,6 +31,7 @@ esac
 WASM="contracts/target/wasm32v1-none/release/arcanum_pool.wasm"
 VK_COMPLIANCE="circuits/compliance_circuit/target/vk"
 VK_AMOUNT="circuits/amount_circuit/target/vk"
+COMPLIANCE_PI="circuits/compliance_circuit/target/public_inputs"
 
 command -v stellar >/dev/null || { echo "stellar CLI not found"; exit 1; }
 command -v xxd >/dev/null     || { echo "xxd not found (needed to hex-encode VKs)"; exit 1; }
@@ -35,9 +40,13 @@ echo "→ building arcanum_pool wasm (wasm32v1-none)…"
 ( cd contracts && cargo build -p arcanum_pool --target wasm32v1-none --release )
 [ -f "$WASM" ] || { echo "wasm not found at $WASM"; exit 1; }
 
-for f in "$VK_COMPLIANCE" "$VK_AMOUNT"; do
-  [ -f "$f" ] || { echo "missing VK: $f — run circuits build first"; exit 1; }
+for f in "$VK_COMPLIANCE" "$VK_AMOUNT" "$COMPLIANCE_PI"; do
+  [ -f "$f" ] || { echo "missing artifact: $f — run circuits build first"; exit 1; }
 done
+
+SANCTIONS_ROOT="$(xxd -s 32 -l 32 -p "$COMPLIANCE_PI" | tr -d '\n')"
+[ "${#SANCTIONS_ROOT}" -eq 64 ] || { echo "bad sanctions root: $SANCTIONS_ROOT"; exit 1; }
+echo "→ sanctions root: $SANCTIONS_ROOT"
 
 VK_C_HEX="$(xxd -p "$VK_COMPLIANCE" | tr -d '\n')"
 VK_A_HEX="$(xxd -p "$VK_AMOUNT" | tr -d '\n')"

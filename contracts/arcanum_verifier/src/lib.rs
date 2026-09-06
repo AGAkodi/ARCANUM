@@ -21,6 +21,9 @@ pub enum DataKey {
     VkAmount,
     VkSolvency,
     Solvency,
+    /// Commitment to the compliance authority's sanctions list. Pinned at
+    /// deploy time alongside the VKs and immutable for the same reason.
+    SanctionsRoot,
 }
 
 #[contracttype]
@@ -57,6 +60,10 @@ pub enum Error {
     AmountMismatch = 10,
     /// Amount is negative or will not fit the circuit's u64.
     AmountOutOfRange = 11,
+    /// Constructor never stored a sanctions commitment.
+    SanctionsRootNotSet = 12,
+    /// The compliance proof was built against a different sanctions list.
+    SanctionsRootMismatch = 13,
 }
 
 const EVT: Symbol = symbol_short!("arcanum");
@@ -113,15 +120,21 @@ impl ArcanumVerifier {
         field
     }
 
-    /// Compare the first 32 bytes of a public-inputs blob against an expected
-    /// field element.
-    fn expect_first_field(inputs: &Bytes, expected: &[u8; 32], on_mismatch: Error) -> Result<(), Error> {
-        if inputs.len() < 32 {
+    /// Compare one 32-byte field element of a public-inputs blob against an
+    /// expected value. `slot` is the field index, not a byte offset.
+    fn expect_field_at(
+        inputs: &Bytes,
+        slot: u32,
+        expected: &[u8; 32],
+        on_mismatch: Error,
+    ) -> Result<(), Error> {
+        let start = slot * 32;
+        if inputs.len() < start + 32 {
             return Err(Error::PublicInputsMalformed);
         }
         for i in 0..32u32 {
             // `get` is safe here: the length was just checked.
-            if inputs.get(i).unwrap_or(0) != expected[i as usize] {
+            if inputs.get(start + i).unwrap_or(0) != expected[i as usize] {
                 return Err(on_mismatch);
             }
         }
@@ -156,6 +169,7 @@ impl ArcanumVerifier {
         vk_compliance: Bytes,
         vk_amount: Bytes,
         vk_solvency: Bytes,
+        sanctions_root: BytesN<32>,
     ) -> Result<(), Error> {
         if env.storage().instance().has(&DataKey::VkCompliance) {
             return Err(Error::AlreadyInitialized);
@@ -163,7 +177,19 @@ impl ArcanumVerifier {
         Self::store_vk(&env, DataKey::VkCompliance, &vk_compliance)?;
         Self::store_vk(&env, DataKey::VkAmount, &vk_amount)?;
         Self::store_vk(&env, DataKey::VkSolvency, &vk_solvency)?;
+        env.storage()
+            .instance()
+            .set(&DataKey::SanctionsRoot, &sanctions_root);
         Ok(())
+    }
+
+    /// The pinned sanctions commitment, exposed so anyone can check it against
+    /// the register the compliance authority publishes.
+    pub fn sanctions_root(env: Env) -> Result<BytesN<32>, Error> {
+        env.storage()
+            .instance()
+            .get(&DataKey::SanctionsRoot)
+            .ok_or(Error::SanctionsRootNotSet)
     }
 
     /// Return a stored VK for auditability.
@@ -200,13 +226,29 @@ impl ArcanumVerifier {
         // against a sanctioned recipient or a larger amount. Cross-checking the
         // proof's public inputs against the call's own arguments is what makes
         // the compliance and range guarantees per-transaction.
-        Self::expect_first_field(
+        Self::expect_field_at(
             &compliance_inputs,
+            0,
             &Self::recipient_field(&env, &recipient),
             Error::RecipientMismatch,
         )?;
-        Self::expect_first_field(
+        // Slot 1 is the circuit's commitment over the sanctions list it used.
+        // The list is a private input, so without this a sender could simply
+        // omit themselves from it and still produce a valid proof.
+        let root: BytesN<32> = env
+            .storage()
+            .instance()
+            .get(&DataKey::SanctionsRoot)
+            .ok_or(Error::SanctionsRootNotSet)?;
+        Self::expect_field_at(
+            &compliance_inputs,
+            1,
+            &root.to_array(),
+            Error::SanctionsRootMismatch,
+        )?;
+        Self::expect_field_at(
             &amount_inputs,
+            0,
             &Self::amount_field(amount)?,
             Error::AmountMismatch,
         )?;
