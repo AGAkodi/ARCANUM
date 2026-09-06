@@ -38,7 +38,7 @@ Direct answer to each point in the Stellar team's review:
 - [x] nargo test 3/3 — amount circuit
 - [x] Full pipeline: browser proving (bb.js) → Freighter signing → testnet contract verification
 - [x] Real-vs-Simulated README table
-- [x] Contract deployed at `CDNGM36YHNVOZGMEWUGOCQ6G5WVUSRWUVPWTFYQUV6RBMXIJHLH2GJ7T`
+- [x] Contract deployed at `CDP2H73CQD22XK4JC5A32TDBDFKWA3UFADQMRZBCWKIWZQ35IM2B3PGA`
 
 ---
 

@@ -130,8 +130,8 @@ Withdraw:  arcanum_pool ──(visible)──▶ wallet   (debits internal balan
 
 | Contract | Address |
 | :--- | :--- |
-| ZK Payment Verifier | CDNGM36YHNVOZGMEWUGOCQ6G5WVUSRWUVPWTFYQUV6RBMXIJHLH2GJ7T |
-| Solvency Attestation | CDNGM36YHNVOZGMEWUGOCQ6G5WVUSRWUVPWTFYQUV6RBMXIJHLH2GJ7T |
+| ZK Payment Verifier | CDP2H73CQD22XK4JC5A32TDBDFKWA3UFADQMRZBCWKIWZQ35IM2B3PGA |
+| Solvency Attestation | CDP2H73CQD22XK4JC5A32TDBDFKWA3UFADQMRZBCWKIWZQ35IM2B3PGA |
 | Shielded Pool (`arcanum_pool`) | CD7NWAQOZNI3PG22AMXDMDK3LFCNWSJBBH46NDMTLJNV7B4FPXAGIKQQ |
 
 Verification keys (VKs) are stored immutably in the contract. Changing a circuit requires redeploying.
