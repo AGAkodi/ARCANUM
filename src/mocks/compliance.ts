@@ -114,9 +114,9 @@ export const mockComplianceProofs: ComplianceProof[] = [
 export const mockAuditors: SelectiveDisclosureViewer[] = [
   {
     id: 'auditor_01',
-    name: 'External Auditor — Ernst & Young',
+    name: 'External Auditor — Ernst & Young (Demo)',
     role: 'Independent Auditor',
-    organization: 'Ernst & Young Global',
+    organization: 'Ernst & Young Global (Demo)',
     accessGranted: true,
     lastAccessed: '2026-06-30T10:14:00Z'
   },

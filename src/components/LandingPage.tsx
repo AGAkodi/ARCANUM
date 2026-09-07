@@ -186,6 +186,7 @@ export const LandingPage: React.FC = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '0.25rem' }}>
                   <span className="card-val" style={{ fontSize: '1.75rem', margin: 0, letterSpacing: '-0.02em' }}>
                     <span className="redacted-blur" style={{ filter: 'blur(4px)' }}>$142,590,480.00</span>
+                    <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', fontWeight: 400 }}>(demo)</span>
                   </span>
                   <VerifiedBadge type="solvency" text="Solvency Verified" glow={false} />
                 </div>

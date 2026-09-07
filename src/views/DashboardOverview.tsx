@@ -95,6 +95,7 @@ export const DashboardOverview: React.FC = () => {
               allowReveal={true}
               tooltipText="Proof of solvency verified: Assets exceed liabilities" 
             />
+            <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', fontWeight: 400 }}>(demo)</span>
           </div>
           <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
             Assets: Liabilities ratio verified without exposing exact ledger balance.
