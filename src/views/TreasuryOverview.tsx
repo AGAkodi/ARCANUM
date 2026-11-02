@@ -300,7 +300,7 @@ export const TreasuryOverview: React.FC = () => {
   return (
     <div className="animate-fade-in">
       <div className="view-title-block">
-        <h1 className="view-title">Shielded Treasury & Advanced Modules</h1>
+        <h1 className="view-title">Treasury & Advanced Modules</h1>
         <p className="view-desc">
           Monitor your corporate liquidity levels and configure private settlement pipelines. Treasury solvency remains provable without revealing absolute holdings.
         </p>
@@ -321,7 +321,7 @@ export const TreasuryOverview: React.FC = () => {
             </div>
             <div style={{ margin: '1rem 0' }}>
               <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', display: 'block', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                SHIELDED TREASURY BALANCE
+                TREASURY BALANCE
               </span>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: '1rem', marginTop: '0.5rem' }}>
                 <span className="card-val" style={{ fontSize: '2.5rem', margin: 0 }}>
@@ -332,7 +332,7 @@ export const TreasuryOverview: React.FC = () => {
                         : mockTreasury.totalAssetsRedacted
                     }
                     type="blur"
-                    badgeText="Assets Shielded"
+                    badgeText="Masked on screen"
                     allowReveal={true}
                   />
                 </span>
@@ -348,7 +348,7 @@ export const TreasuryOverview: React.FC = () => {
               <span style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', display: 'block', textTransform: 'uppercase' }}>Liabilities Proof Claim</span>
               <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--color-text-primary)', display: 'inline-flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}>
                 Verified &lt; Assets
-                <VerifiedBadge type="verified" text="Shielded" glow={false} />
+                <VerifiedBadge type="verified" text="Masked" glow={false} />
               </span>
             </div>
             <div>
@@ -463,7 +463,7 @@ export const TreasuryOverview: React.FC = () => {
           </div>
           
           <span style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', display: 'block', textAlign: 'center', marginTop: '1rem' }}>
-            Reflects frequency of ledger proofs created. Monetary amounts remain strictly encrypted.
+            Reflects frequency of ledger proofs created. Shows how often proofs are created. Amounts are not shown here.
           </span>
         </div>
 
@@ -491,10 +491,10 @@ export const TreasuryOverview: React.FC = () => {
           </div>
           <div>
             <h3 className="coming-soon-title">Private Recurring Transfers</h3>
-            <p className="coming-soon-desc">Automate shielded institutional subscription plans or liquidity sweeps.</p>
+            <p className="coming-soon-desc">Automate recurring institutional payments under an on-chain per-period cap.</p>
           </div>
           <div className="coming-soon-skeleton-input">
-            <span>Interval: Monthly Sweep • Amount: Hidden</span>
+            <span>Interval: Monthly Sweep • Cap: per period</span>
           </div>
         </div>
 
@@ -539,7 +539,7 @@ export const TreasuryOverview: React.FC = () => {
             <p className="coming-soon-desc">Lock and release institutional assets automatically based on private oracle logic.</p>
           </div>
           <div className="coming-soon-skeleton-input">
-            <span>Condition: Ship confirmation • Pool: Shielded</span>
+            <span>Condition: Ship confirmation • Held by: escrow contract</span>
           </div>
         </div>
 
@@ -565,7 +565,7 @@ export const TreasuryOverview: React.FC = () => {
             <ComingSoonBadge />
           </div>
           <div>
-            <h3 className="coming-soon-title">Shielded Asset Settlement</h3>
+            <h3 className="coming-soon-title">Tokenized Asset Settlement</h3>
             <p className="coming-soon-desc">Trade tokenized institutional assets, certificates, and bonds privately.</p>
           </div>
           <div className="coming-soon-skeleton-input">

@@ -348,7 +348,7 @@ export const stellarZkService = {
       operation,
       from,
       onProgress,
-      'Deposit confirmed. Funds are now in your shielded pool balance.'
+      'Deposit confirmed. Funds are now in your pool balance.'
     );
   },
 
@@ -370,7 +370,7 @@ export const stellarZkService = {
     ]);
     const { Contract, Address, nativeToScVal } = sdk;
 
-    onProgress('generating', 'Building shielded transfer (no amount will touch the public ledger)...');
+    onProgress('generating', 'Building shielded transfer (no token transfer will be made)...');
     const operation = new Contract(poolId).call(
       'shielded_transfer',
       Address.fromString(payment.sender).toScVal(),
@@ -385,7 +385,7 @@ export const stellarZkService = {
       operation,
       payment.sender,
       onProgress,
-      'Shielded transfer settled inside the pool — no sender, recipient, or amount on the public ledger.'
+      'Shielded transfer settled inside the pool. No token transfer was made, and call arguments are visible.'
     );
   },
 
@@ -507,6 +507,20 @@ export const stellarZkService = {
             (status, msg) => onStepChange(2, status, msg)
           );
 
+      let proofHash = 'unavailable';
+      try {
+        const { rpc, scValToNative } = await import('@stellar/stellar-sdk');
+        const server = new rpc.Server(CONTRACTS.sorobanRpcUrl);
+        const confirmed = await server.getTransaction(stellarResult.txHash);
+        if (confirmed.status === 'SUCCESS' && confirmed.returnValue) {
+          const bytes: unknown = scValToNative(confirmed.returnValue);
+          if (bytes instanceof Uint8Array && bytes.length === 32) {
+            proofHash = '0x' + Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+          }
+        }
+      } catch {
+        // A missing return value must not turn a confirmed payment into a failure.
+      }
       // Assemble final transaction with the real proof artifacts
       const newTx: PaymentTransaction = {
         id: 'tx_' + stellarResult.txHash.slice(0, 8),
@@ -519,7 +533,7 @@ export const stellarZkService = {
         currency: currency,
         complianceStatus: 'Compliant',
         proofVerified: true,
-        zkProofHash: compProof.proofHex.slice(0, 34),
+        zkProofHash: proofHash,
         stellarTxHash: stellarResult.txHash,
         isPrivate: true,
         viaShieldedPool: routedThroughPool,

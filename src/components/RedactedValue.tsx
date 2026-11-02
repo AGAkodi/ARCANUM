@@ -16,7 +16,7 @@ interface RedactedValueProps {
 export const RedactedValue: React.FC<RedactedValueProps> = ({
   value,
   type = 'blur',
-  badgeText = 'Shielded',
+  badgeText = 'Masked',
   isPrivate = true,
   allowReveal = true,
   tooltipText = 'Zero-Knowledge Proof Verified'

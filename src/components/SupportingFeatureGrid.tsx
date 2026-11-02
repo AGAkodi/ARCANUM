@@ -22,7 +22,7 @@ export const SupportingFeatureGrid: React.FC = () => {
   const cards: SupportCard[] = [
     {
       title: 'Private Payroll',
-      desc: 'Process cross-border employee payments with amounts and identities shielded end-to-end.',
+      desc: 'Settle a payroll run in one transaction, with a proof that the pool covers the batch and every payee is approved.',
       icon: <Users size={18} />,
       ready: true
     },
@@ -38,7 +38,7 @@ export const SupportingFeatureGrid: React.FC = () => {
     },
     {
       title: 'Recurring Private Payments',
-      desc: 'Automate subscription or recurring transfers with amounts and schedules fully hidden.',
+      desc: 'Automate recurring transfers under an on-chain mandate with a per-period cap enforced by the contract.',
       icon: <RefreshCw size={18} />
     },
     {

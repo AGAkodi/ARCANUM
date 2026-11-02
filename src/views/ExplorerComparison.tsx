@@ -90,6 +90,10 @@ export const ExplorerComparison: React.FC = () => {
         </button>
       </div>
 
+      <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.8rem' }}>
+        Illustration of the target privacy model. Today the recipient and amount are visible as call arguments on a block explorer.
+      </p>
+
       {/* Main Split-Screen Grid */}
       <div className="explorer-layout-grid" style={{ gap: '1.5rem' }}>
         
@@ -234,7 +238,7 @@ export const ExplorerComparison: React.FC = () => {
               <span className="explorer-data-lbl">Sender Wallet</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span className="redacted-dot-bar" style={{ width: '120px' }} />
-                <VerifiedBadge type="shielded" text="Shielded" glow={false} />
+                <VerifiedBadge type="shielded" text="Masked" glow={false} />
               </div>
             </div>
 
@@ -242,7 +246,7 @@ export const ExplorerComparison: React.FC = () => {
               <span className="explorer-data-lbl">Recipient Destination</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span className="redacted-dot-bar" style={{ width: '120px' }} />
-                <VerifiedBadge type="shielded" text="Shielded" glow={false} />
+                <VerifiedBadge type="shielded" text="Masked" glow={false} />
               </div>
             </div>
 

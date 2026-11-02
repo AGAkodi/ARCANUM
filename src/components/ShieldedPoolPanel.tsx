@@ -120,7 +120,7 @@ export const ShieldedPoolPanel: React.FC = () => {
 
       <div style={{ margin: '1rem 0' }}>
         <span style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          Your shielded balance
+          Your pool balance
         </span>
         <div className="card-val" style={{ fontSize: '2.25rem', margin: '0.25rem 0 0' }}>
           {walletAddress

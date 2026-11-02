@@ -58,7 +58,7 @@ export const LiveOnChainStrip: React.FC = () => {
             LIVE ON {networkLabel.toUpperCase()}
           </div>
           <div style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)', lineHeight: 1.45, marginTop: '2px' }}>
-            Shielded transfers verified on-chain — no amount, sender, or recipient on the public ledger.
+            Transfers verified on-chain with zero-knowledge proofs. Shielded transfers skip the token transfer, and call arguments stay visible.
           </div>
           <div style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)', marginTop: '4px', letterSpacing: '0.02em' }}>
             cargo&nbsp;test&nbsp;4/4 · nargo&nbsp;test&nbsp;3/3 · UltraHonk proofs verified

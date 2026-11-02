@@ -23,7 +23,7 @@ export const VerifiedBadge: React.FC<VerifiedBadgeProps> = ({ type, text, glow =
     case 'shielded':
       icon = <Shield size={12} />;
       badgeClass = 'card-indicator success';
-      defaultText = 'Shielded';
+      defaultText = 'Masked';
       break;
     case 'granted':
       icon = <Lock size={12} />;

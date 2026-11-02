@@ -215,9 +215,9 @@ export const SendPaymentFlow: React.FC = () => {
               <div className="result-icon-wrapper success">
                 <ShieldCheck size={32} />
               </div>
-              <h2 className="result-title">Payment Confirmed & Shielded</h2>
+              <h2 className="result-title">Payment Confirmed</h2>
               <p className="result-desc">
-                ZK parameters verified successfully. The transaction ledger entry has been published to Stellar with amount and counterparty details encrypted.
+                {generatedTx.viaShieldedPool ? 'ZK proofs verified on-chain. This route moves value inside the pool with no token transfer. Call arguments are still visible.' : 'ZK proofs verified on-chain. On this route the recipient and amount are published as call arguments.'}
               </p>
 
               <div className="result-details-card">
@@ -232,7 +232,7 @@ export const SendPaymentFlow: React.FC = () => {
                     style={{ color: generatedTx.viaShieldedPool ? 'var(--color-accent)' : 'var(--color-text-secondary)' }}
                   >
                     {generatedTx.viaShieldedPool
-                      ? 'Shielded pool — no amount on public ledger'
+                      ? 'Shielded pool: no token transfer or transfer event. Call arguments are still visible.'
                       : 'On-chain verified transfer'}
                   </span>
                 </div>
@@ -254,7 +254,7 @@ export const SendPaymentFlow: React.FC = () => {
                   </span>
                 </div>
                 <div className="result-detail-row">
-                  <span className="result-detail-lbl">ZKP zk-SNARK Hash</span>
+                  <span className="result-detail-lbl">Proof hash</span>
                   <span className="result-detail-val">{generatedTx.zkProofHash}</span>
                 </div>
                 <div className="result-detail-row">
@@ -264,8 +264,7 @@ export const SendPaymentFlow: React.FC = () => {
                 <div className="result-detail-row">
                   <span className="result-detail-lbl">Transaction Amount</span>
                   <span className="result-detail-val" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                    <span className="redacted-blur" style={{ filter: 'blur(3px)' }}>{amount} {currency}</span>
-                    <VerifiedBadge type="shielded" text="Hidden" glow={false} />
+                    <span>{generatedTx.amount} {generatedTx.currency}</span>
                   </span>
                 </div>
               </div>

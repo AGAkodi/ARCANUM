@@ -65,7 +65,7 @@ export const DashboardOverview: React.FC = () => {
             {totalCount} <span className="card-val-sub">transfers</span>
           </div>
           <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-            All balances & addresses cryptographically shielded on-chain.
+            Every payment carries zero-knowledge proofs verified on Stellar. Addresses and call arguments remain visible on-chain today.
           </p>
         </div>
 
@@ -84,7 +84,7 @@ export const DashboardOverview: React.FC = () => {
 
         <div className="card-premium">
           <div className="card-header-flex">
-            <span className="card-label">Shielded Treasury</span>
+            <span className="card-label">Treasury</span>
             <VerifiedBadge type="solvency" text="Verified" />
           </div>
           <div className="card-val">

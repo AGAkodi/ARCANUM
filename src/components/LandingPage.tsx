@@ -35,7 +35,7 @@ export const LandingPage: React.FC = () => {
       id: 'confidential_payments',
       name: 'Confidential Payments',
       subtext: 'Transact without exposing your book',
-      body: 'Every payment your institution makes is visible to anyone monitoring your wallet address on a public blockchain. ΛRCΛNUM eliminates that exposure. Transaction amounts and counterparty addresses are cryptographically hidden before hitting the chain — replaced with a zero-knowledge proof that confirms the payment is valid and funds exist, without revealing a single number. What the network sees: verified. What it knows: nothing.',
+      body: 'Every payment your institution makes is visible to anyone monitoring your wallet address on a public blockchain. ΛRCΛNUM adds compliance you can prove. Before a payment settles, zero-knowledge proofs show the recipient is clear of a sanctions register and the amount is in range, and a Soroban contract verifies them on-chain. The register itself is never published, only a commitment to it. Amount hiding at the protocol level is being built across the Stellar ecosystem, and ΛRCΛNUM is designed to sit on those rails.',
       visualType: 'payments' as const
     },
     {
@@ -56,7 +56,7 @@ export const LandingPage: React.FC = () => {
       id: 'provable_solvency',
       name: 'Provable Solvency',
       subtext: 'Prove your position without revealing it',
-      body: "Prove your financial stability without exposing actual treasury holdings. ΛRCΛNUM generates a zero-knowledge range proof validating that your assets exceed liabilities, satisfying auditing requirements while keeping specific balances, counterparty profiles, and vault structures entirely hidden.",
+      body: "Attest solvency on-chain without publishing your balances. A zero-knowledge proof that assets exceed liabilities is verified by a Soroban contract and timestamped under your address. On testnet the inputs are self-reported, so this demonstrates the attestation flow.",
       visualType: 'solvency' as const
     }
   ];
@@ -181,7 +181,7 @@ export const LandingPage: React.FC = () => {
               {/* Redacted Balance Element */}
               <div style={{ marginBottom: '1.5rem' }}>
                 <span style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', display: 'block', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  Shielded Treasury Assets
+                  Treasury Assets
                 </span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '0.25rem' }}>
                   <span className="card-val" style={{ fontSize: '1.75rem', margin: 0, letterSpacing: '-0.02em' }}>
@@ -203,7 +203,7 @@ export const LandingPage: React.FC = () => {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <span className="redacted-dot-bar" style={{ width: '60px' }} />
                     <span className="redacted-status" style={{ fontSize: '0.65rem', padding: '1px 4px' }}>
-                      Shielded
+                      Masked
                     </span>
                   </div>
                 </div>

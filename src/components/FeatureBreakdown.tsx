@@ -42,7 +42,7 @@ export const FeatureBreakdown: React.FC<FeatureBreakdownProps> = ({ features }) 
                 <span style={{ fontSize: '0.65rem', color: 'var(--color-text-muted)' }}>AMOUNT</span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
                   <span className="redacted-blur" style={{ filter: 'blur(4px)', fontSize: '0.9rem' }}>$245,000.00</span>
-                  <VerifiedBadge type="verified" text="Amount Hidden" glow={false} />
+                  <VerifiedBadge type="verified" text="Proof Verified" glow={false} />
                 </div>
               </div>
             </div>
