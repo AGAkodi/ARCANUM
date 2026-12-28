@@ -94,7 +94,7 @@ async function submitPoolOp(
 ): Promise<{ txHash: string; ledgerIndex: number }> {
   const [sdk, freighter] = await Promise.all([
     import('@stellar/stellar-sdk'),
-    import('@stellar/freighter-api'),
+    import('@stellar/varial-sdk'),
   ]);
   const { TransactionBuilder, BASE_FEE, rpc } = sdk;
 
@@ -247,7 +247,7 @@ export const stellarZkService = {
     const [{ publicInputsToBytes }, sdk, freighter] = await Promise.all([
       loadProver(),
       import('@stellar/stellar-sdk'),
-      import('@stellar/freighter-api'),
+      import('@stellar/varial-sdk'),
     ]);
     const { Contract, TransactionBuilder, Address, nativeToScVal, BASE_FEE, rpc } = sdk;
 

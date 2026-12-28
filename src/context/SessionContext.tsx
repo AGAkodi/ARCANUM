@@ -8,7 +8,7 @@ import {
   getAddress,
   getNetwork,
   WatchWalletChanges,
-} from '@stellar/freighter-api';
+} from '@stellar/varial-sdk';
 import type { PaymentTransaction } from '../types/payments';
 import type { SelectiveDisclosureViewer, ComplianceProof } from '../types/compliance';
 import { parseSavedPayments, parseSavedViewers } from '../lib/savedRecords';

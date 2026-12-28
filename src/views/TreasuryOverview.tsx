@@ -189,7 +189,7 @@ export const TreasuryOverview: React.FC = () => {
     const [{ publicInputsToBytes }, sdk, freighter] = await Promise.all([
       import('../lib/zkProver'),
       import('@stellar/stellar-sdk'),
-      import('@stellar/freighter-api'),
+      import('@stellar/varial-sdk'),
     ]);
     const { Contract, TransactionBuilder, Address, nativeToScVal, BASE_FEE, rpc } = sdk;
     

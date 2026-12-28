@@ -81,7 +81,7 @@ Both proofs are generated client-side in the browser using Noir + Barretenberg (
 | ZK proof engine | Barretenberg (bb 0.87.0, keccak transcripts) |
 | Browser proof generation | bb.js (loaded at runtime from public/bb/) |
 | Frontend | Next.js 15 (App Router), TypeScript |
-| Wallet | Varial (via @stellar/freighter-api) |
+| Wallet | Varial (via @stellar/varial-sdk) |
 | Stellar SDK | @stellar/stellar-sdk |
 | On-chain data | Stellar Horizon API (testnet) |
 
