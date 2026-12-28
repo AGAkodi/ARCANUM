@@ -15,7 +15,7 @@ export const ExplorerComparison: React.FC = () => {
   if (payments.length === 0) {
     return (
       <div className="animate-fade-in text-center" style={{ padding: '3rem' }}>
-        <p style={{ color: 'var(--color-text-secondary)' }}>No transactions found to compare.</p>
+        <p style={{ color: 'var(--color-text-secondary)' }}>No payments yet. Send one to compare your record with the public chain.</p>
       </div>
     );
   }
@@ -90,7 +90,7 @@ export const ExplorerComparison: React.FC = () => {
       </div>
 
       <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.8rem', marginBottom: '1.5rem' }}>
-        Sender, recipient and amount are public today. Records without a transaction link are sample data and were never sent.
+        Sender, recipient and amount are public today.
       </p>
 
       {/* Main Split-Screen Grid */}

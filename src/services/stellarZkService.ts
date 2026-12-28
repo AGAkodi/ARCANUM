@@ -1,4 +1,4 @@
-import type { PaymentTransaction } from '../mocks/payments';
+import type { PaymentTransaction } from '../types/payments';
 import type { ProofResult } from '../lib/zkProver';
 import { CONTRACTS, isPoolDeployed } from '../config/contracts';
 

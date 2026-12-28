@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import type { ComplianceProof } from '../mocks/compliance';
+import type { ComplianceProof } from '../types/compliance';
 import { ProofDetailModal } from './ProofDetailModal';
 
 interface ComplianceProofLogProps {
@@ -99,7 +99,7 @@ export const ComplianceProofLog: React.FC<ComplianceProofLogProps> = ({ proofs }
             {filteredProofs.length === 0 ? (
               <tr>
                 <td colSpan={5} style={{ textAlign: 'center', color: 'var(--color-text-muted)', padding: '2rem' }}>
-                  No matching compliance logs found.
+                  {proofs.length === 0 ? 'No proof records yet' : 'No matching compliance logs found.'}
                 </td>
               </tr>
             ) : (

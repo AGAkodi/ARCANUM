@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { mockTreasury, mockVolumeHistory } from '../mocks/treasury';
 import { useSession } from '../context/SessionContext';
 import { useXlmBalance } from '../lib/useHorizon';
 import { VerifiedBadge } from '../components/VerifiedBadge';
@@ -324,16 +323,16 @@ export const TreasuryOverview: React.FC = () => {
               </span>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: '1rem', marginTop: '0.5rem' }}>
                 <span className="card-val" style={{ fontSize: '2.5rem', margin: 0 }}>
-                  <RedactedValue
-                    value={
-                      liveBalance
-                        ? `${parseFloat(liveBalance).toLocaleString(undefined, { minimumFractionDigits: 2 })} XLM`
-                        : mockTreasury.totalAssetsRedacted
-                    }
-                    type="blur"
-                    badgeText="Masked on screen"
-                    allowReveal={true}
-                  />
+                  {liveBalance ? (
+                    <RedactedValue
+                      value={`${parseFloat(liveBalance).toLocaleString(undefined, { minimumFractionDigits: 2 })} XLM`}
+                      type="blur"
+                      badgeText="Masked on screen"
+                      allowReveal={true}
+                    />
+                  ) : (
+                    'No balance yet'
+                  )}
                 </span>
                 <span style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)' }}>
                   {liveBalance ? 'Stellar Testnet · live' : 'XLM on Stellar Testnet'}
@@ -433,13 +432,13 @@ export const TreasuryOverview: React.FC = () => {
               <span className="card-label">Daily Transfer Frequency</span>
               <h3 style={{ fontSize: '1rem', fontWeight: 600, marginTop: '2px', color: 'var(--color-text-primary)' }}>Volume Metrics Only</h3>
             </div>
-            <div style={{ color: 'var(--color-success)', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', fontWeight: 600 }}>
-              <span>Sample data</span>
-            </div>
           </div>
 
           {/* Core Interactive Bar Chart */}
           <div className="chart-container-premium">
+            {derivedVolumeHistory.length === 0 && (
+              <span style={{ margin: 'auto', fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>No payments yet</span>
+            )}
             {derivedVolumeHistory.map((h, idx) => {
               const percentage = (h.paymentCount / maxVolume) * 100;
               return (
@@ -520,9 +519,6 @@ export const TreasuryOverview: React.FC = () => {
             <h3 className="coming-soon-title">Confidential Invoicing</h3>
             <p className="coming-soon-desc">Settle supplier accounts while redacting balance sheets from competitors.</p>
           </div>
-          <div className="coming-soon-skeleton-input">
-            <span>Active: 8 unpaid invoices • Vendor: Masked</span>
-          </div>
         </div>
 
         {/* Module 4: Confidential Escrow */}
@@ -549,9 +545,6 @@ export const TreasuryOverview: React.FC = () => {
           <div>
             <h3 className="coming-soon-title">Multi-Sig Approval Queue</h3>
             <p className="coming-soon-desc">Sign private transactions in distributed groups, yielding a single public proof.</p>
-          </div>
-          <div className="coming-soon-skeleton-input">
-            <span>Approvals: 1 of 3 signed • Tx ID: Protected</span>
           </div>
         </div>
 

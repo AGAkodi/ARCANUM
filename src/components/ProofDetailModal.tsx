@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import { X, ExternalLink, ShieldCheck } from 'lucide-react';
-import type { ComplianceProof } from '../mocks/compliance';
+import type { ComplianceProof } from '../types/compliance';
 import { isRealTxHash } from '../lib/useHorizon';
 import { explorerTxUrl } from '../config/contracts';
 
@@ -143,7 +143,7 @@ export const ProofDetailModal: React.FC<ProofDetailModalProps> = ({ proof, isOpe
                     <polyline points="20 6 9 17 4 12"></polyline>
                   </svg>
                 )}
-                {showExplorerLink ? 'Verified on-chain by the Soroban contract' : 'Sample record, not verified on-chain'}
+                {showExplorerLink ? 'Verified on-chain by the Soroban contract' : 'Not verified on-chain'}
               </span>
             </div>
           </div>

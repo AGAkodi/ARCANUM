@@ -294,7 +294,7 @@ We're being honest about this as the hackathon brief requests.
 | Compliance failure case | ✅ Real | Sanctioned recipient blocks payment |
 | Pool transfers with no token event | ✅ Real | `arcanum_pool` moves internal balances and emits only a proof hash. Sender, recipient and amount stay public as call arguments. |
 | Transfer amount hiding | ❌ Not built | Amounts are public on both routes. |
-| KYC checks | ❌ Not built | No circuit covers KYC data. Any KYC rows in the UI are sample data. |
+| KYC checks | ❌ Not built | No circuit covers KYC data. |
 | OFAC screening | ❌ Not built | The register is a 10-entry demo list. |
 | Selective disclosure keys | 🔵 Simulated | UI only. No encryption, keys or revocation |
 | Private recurring payments | 🔵 Simulated | UI built, circuit not yet implemented |

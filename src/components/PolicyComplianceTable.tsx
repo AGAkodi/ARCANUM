@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import type { PaymentTransaction } from '../mocks/payments';
+import type { PaymentTransaction } from '../types/payments';
 
 interface PolicyComplianceTableProps {
   payments: PaymentTransaction[];
@@ -30,9 +30,20 @@ export const PolicyComplianceTable: React.FC<PolicyComplianceTableProps> = ({ pa
             </tr>
           </thead>
           <tbody>
+            {payments.length === 0 && (
+              <tr>
+                <td colSpan={5} style={{ textAlign: 'center', color: 'var(--color-text-muted)', padding: '2rem' }}>
+                  No payments yet
+                </td>
+              </tr>
+            )}
             {payments.map((p) => {
-              const isOverallCompliant = p.complianceStatus === 'Compliant' && p.withinLimit && p.multiSigApproved && p.withinBusinessHours;
-              
+              // No code sets these rule results for real payments, so an unset
+              // value means the rule was not checked, not that it failed.
+              const rules = [p.withinLimit, p.multiSigApproved, p.withinBusinessHours];
+              const isChecked = rules.every((r) => r !== undefined);
+              const isOverallCompliant = p.complianceStatus === 'Compliant' && rules.every(Boolean);
+
               return (
                 <tr key={p.id}>
                   {/* Transaction ID */}
@@ -43,37 +54,37 @@ export const PolicyComplianceTable: React.FC<PolicyComplianceTableProps> = ({ pa
                   {/* Spending Limit Check */}
                   <td>
                     <span 
-                      className={`badge-status ${p.withinLimit ? 'compliant' : 'failed'}`}
+                      className={`badge-status ${p.withinLimit === undefined ? 'pending' : p.withinLimit ? 'compliant' : 'failed'}`}
                       style={{ fontSize: '0.65rem', padding: '3px 8px' }}
                     >
-                      {p.withinLimit ? 'Within Limit' : 'Limit Exceeded'}
+                      {p.withinLimit === undefined ? 'Not Checked' : p.withinLimit ? 'Within Limit' : 'Limit Exceeded'}
                     </span>
                   </td>
 
                   {/* Multi-Signature Status */}
                   <td>
                     <span 
-                      className={`badge-status ${p.multiSigApproved ? 'compliant' : 'pending'}`}
+                      className={`badge-status ${p.multiSigApproved === undefined ? 'pending' : p.multiSigApproved ? 'compliant' : 'pending'}`}
                       style={{ fontSize: '0.65rem', padding: '3px 8px' }}
                     >
-                      {p.multiSigApproved ? 'Multi-sig Approved' : 'Pending Approval'}
+                      {p.multiSigApproved === undefined ? 'Not Checked' : p.multiSigApproved ? 'Multi-sig Approved' : 'Pending Approval'}
                     </span>
                   </td>
 
                   {/* Business Hours Check */}
                   <td>
                     <span 
-                      className={`badge-status ${p.withinBusinessHours ? 'compliant' : 'failed'}`}
+                      className={`badge-status ${p.withinBusinessHours === undefined ? 'pending' : p.withinBusinessHours ? 'compliant' : 'failed'}`}
                       style={{ fontSize: '0.65rem', padding: '3px 8px' }}
                     >
-                      {p.withinBusinessHours ? 'Within Hours' : 'After Hours'}
+                      {p.withinBusinessHours === undefined ? 'Not Checked' : p.withinBusinessHours ? 'Within Hours' : 'After Hours'}
                     </span>
                   </td>
 
                   {/* Overall Compliance Evaluation */}
                   <td style={{ textAlign: 'right' }}>
                     <span 
-                      className={`badge-status ${isOverallCompliant ? 'compliant' : 'failed'}`}
+                      className={`badge-status ${!isChecked ? 'pending' : isOverallCompliant ? 'compliant' : 'failed'}`}
                       style={{ 
                         display: 'inline-flex',
                         fontSize: '0.7rem', 
@@ -82,7 +93,7 @@ export const PolicyComplianceTable: React.FC<PolicyComplianceTableProps> = ({ pa
                         letterSpacing: '0.05em'
                       }}
                     >
-                      {isOverallCompliant ? 'Compliant' : 'Review Required'}
+                      {!isChecked ? 'Not Checked' : isOverallCompliant ? 'Compliant' : 'Review Required'}
                     </span>
                   </td>
                 </tr>

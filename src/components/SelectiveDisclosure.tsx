@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import type { SelectiveDisclosureViewer } from '../mocks/compliance';
+import type { SelectiveDisclosureViewer } from '../types/compliance';
 import { Shield, UserPlus, X } from 'lucide-react';
 
 interface SelectiveDisclosureProps {
@@ -194,6 +194,11 @@ export const SelectiveDisclosure: React.FC<SelectiveDisclosureProps> = ({ viewer
 
       {/* Viewer Entries List */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        {viewersList.length === 0 && (
+          <p style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', textAlign: 'center', padding: '1rem' }}>
+            No viewers yet
+          </p>
+        )}
         {viewersList.map((viewer) => {
           const isExpanded = expandedViewerId === viewer.id;
           
@@ -227,10 +232,10 @@ export const SelectiveDisclosure: React.FC<SelectiveDisclosureProps> = ({ viewer
                         borderRadius: '4px',
                         textTransform: 'uppercase',
                         letterSpacing: '0.05em',
-                        ...getAccessBadgeStyle(viewer.id === 'auditor_01' ? 'Selected Transactions' : viewer.id === 'auditor_04' ? 'Read Only' : 'Full Ledger Access')
+                        ...getAccessBadgeStyle('Full Ledger Access')
                       }}
                     >
-                      {viewer.id === 'auditor_01' ? 'Selected Transactions' : viewer.id === 'auditor_04' ? 'Read Only' : 'Full Ledger Access'}
+                      Full Ledger Access
                     </span>
                   </div>
                   <span style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)' }}>
@@ -285,23 +290,10 @@ export const SelectiveDisclosure: React.FC<SelectiveDisclosureProps> = ({ viewer
                   
                   {viewer.accessGranted ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', padding: '8px', backgroundColor: 'var(--bg-input)', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
-                      {viewer.id === 'auditor_01' ? (
-                        <>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)' }}>
-                            <span>● tx_90823412 (Supplier invoice #4928)</span>
-                            <span style={{ color: 'var(--color-success)' }}>Granted</span>
-                          </div>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)' }}>
-                            <span>● tx_90823416 (Treasury deployment refund)</span>
-                            <span style={{ color: 'var(--color-success)' }}>Granted</span>
-                          </div>
-                        </>
-                      ) : (
-                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                          <span>● All records in institutional ledger book (GA_ARCANUM_SYSTEM...)</span>
-                          <span style={{ color: 'var(--color-success)', fontWeight: 600 }}>Unconditional Access</span>
-                        </div>
-                      )}
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>● All records</span>
+                        <span style={{ color: 'var(--color-success)', fontWeight: 600 }}>Preview only</span>
+                      </div>
                     </div>
                   ) : (
                     <p style={{ color: 'var(--color-error)', fontStyle: 'italic' }}>

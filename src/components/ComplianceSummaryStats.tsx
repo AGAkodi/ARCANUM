@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import type { ComplianceProof, SelectiveDisclosureViewer } from '../mocks/compliance';
+import type { ComplianceProof, SelectiveDisclosureViewer } from '../types/compliance';
 
 interface ComplianceSummaryStatsProps {
   proofs: ComplianceProof[];
@@ -11,7 +11,7 @@ interface ComplianceSummaryStatsProps {
 export const ComplianceSummaryStats: React.FC<ComplianceSummaryStatsProps> = ({ proofs, viewers }) => {
   const totalProofs = proofs.length;
   const passedProofs = proofs.filter(p => p.status === 'Passed').length;
-  const complianceRate = totalProofs > 0 ? ((passedProofs / totalProofs) * 100).toFixed(1) : '100';
+  const complianceRate = totalProofs > 0 ? ((passedProofs / totalProofs) * 100).toFixed(1) + '%' : 'No records yet';
   const activeViewers = viewers.filter(v => v.accessGranted).length;
   const policyViolations = proofs.filter(p => p.status === 'Failed').length;
 
@@ -33,7 +33,7 @@ export const ComplianceSummaryStats: React.FC<ComplianceSummaryStatsProps> = ({ 
         </div>
         <div className="card-val">{totalProofs}</div>
         <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-          Proof records shown in this session, including sample data.
+          Proof records created in this session.
         </p>
       </div>
 
@@ -42,8 +42,8 @@ export const ComplianceSummaryStats: React.FC<ComplianceSummaryStatsProps> = ({ 
         <div className="card-header-flex">
           <span className="card-label">Compliance Rate</span>
         </div>
-        <div className="card-val" style={{ color: 'var(--color-success)' }}>
-          {complianceRate}%
+        <div className="card-val" style={{ color: totalProofs > 0 ? 'var(--color-success)' : 'var(--color-text-primary)' }}>
+          {complianceRate}
         </div>
         <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
           On-chain checks passing policy check assertions.

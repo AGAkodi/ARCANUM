@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import {
   isConnected as freighterIsConnected,
   isAllowed,
@@ -9,10 +9,9 @@ import {
   getNetwork,
   WatchWalletChanges,
 } from '@stellar/freighter-api';
-import type { PaymentTransaction } from '../mocks/payments';
-import { mockPayments } from '../mocks/payments';
-import type { SelectiveDisclosureViewer, ComplianceProof } from '../mocks/compliance';
-import { mockAuditors, mockComplianceProofs } from '../mocks/compliance';
+import type { PaymentTransaction } from '../types/payments';
+import type { SelectiveDisclosureViewer, ComplianceProof } from '../types/compliance';
+import { parseSavedPayments, parseSavedViewers } from '../lib/savedRecords';
 
 export type ActiveTab = 'overview' | 'send' | 'explorer' | 'compliance' | 'treasury';
 export type NetworkType = 'mainnet' | 'testnet';
@@ -53,91 +52,61 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [freighterInstalled, setFreighterInstalled] = useState<boolean | null>(null);
   const [connectError, setConnectError] = useState<string | null>(null);
 
-  // Initialize state from mock files
-  useEffect(() => {
-    setPayments(mockPayments);
-    setAuditors(mockAuditors);
-    setComplianceProofs(mockComplianceProofs);
-    if (mockPayments.length > 0) {
-      setSelectedTx(mockPayments[0]);
-    }
-  }, []);
-
-  const lastLoadedAddressRef = useRef<string | null>(null);
+  // The wallet whose saved records are in state. A list is written back only
+  // when this matches the connected wallet, so an empty or stale list never
+  // overwrites that wallet's saved records.
+  const [loadedPaymentsFor, setLoadedPaymentsFor] = useState<string | null>(null);
+  const [loadedAuditorsFor, setLoadedAuditorsFor] = useState<string | null>(null);
 
   // Read from localStorage on connect / clear on disconnect
   useEffect(() => {
-    if (!walletAddress) {
-      setPayments(mockPayments);
-      setAuditors(mockAuditors);
-      if (mockPayments.length > 0) {
-        setSelectedTx(mockPayments[0]);
-      }
-      lastLoadedAddressRef.current = null;
-      return;
-    }
+    let savedPayments: PaymentTransaction[] | null = [];
+    let savedAuditors: SelectiveDisclosureViewer[] | null = [];
 
-    try {
-      const savedPayments = localStorage.getItem(`arcanum_payments_${walletAddress}`);
-      if (savedPayments) {
-        const parsed = JSON.parse(savedPayments);
-        setPayments(parsed);
-        if (parsed.length > 0) {
-          setSelectedTx(parsed[0]);
-        }
-      } else {
-        setPayments(mockPayments);
-        if (mockPayments.length > 0) {
-          setSelectedTx(mockPayments[0]);
-        }
-      }
-    } catch (e) {
-      setPayments(mockPayments);
-      if (mockPayments.length > 0) {
-        setSelectedTx(mockPayments[0]);
+    if (walletAddress) {
+      try {
+        savedPayments = parseSavedPayments(localStorage.getItem(`arcanum_payments_${walletAddress}`));
+        savedAuditors = parseSavedViewers(localStorage.getItem(`arcanum_disclosure_${walletAddress}`));
+      } catch {
+        // localStorage is blocked: start empty and don't write
+        savedPayments = null;
+        savedAuditors = null;
       }
     }
 
-    try {
-      const savedAuditors = localStorage.getItem(`arcanum_disclosure_${walletAddress}`);
-      if (savedAuditors) {
-        const parsed = JSON.parse(savedAuditors);
-        setAuditors(parsed);
-      } else {
-        setAuditors(mockAuditors);
-      }
-    } catch (e) {
-      setAuditors(mockAuditors);
-    }
-
-    lastLoadedAddressRef.current = walletAddress;
+    setPayments(savedPayments ?? []);
+    setAuditors(savedAuditors ?? []);
+    setSelectedTx(savedPayments?.[0] ?? null);
+    // Unreadable records stay as they are in storage instead of being replaced
+    setLoadedPaymentsFor(savedPayments ? walletAddress : null);
+    setLoadedAuditorsFor(savedAuditors ? walletAddress : null);
   }, [walletAddress]);
 
   // Write payments to localStorage on change
   useEffect(() => {
-    if (!walletAddress || lastLoadedAddressRef.current !== walletAddress) return;
+    if (!walletAddress || loadedPaymentsFor !== walletAddress) return;
     try {
       localStorage.setItem(
         `arcanum_payments_${walletAddress}`,
         JSON.stringify(payments)
       );
-    } catch (e) {
+    } catch {
       // silent fail
     }
-  }, [payments, walletAddress]);
+  }, [payments, walletAddress, loadedPaymentsFor]);
 
   // Write disclosure grants (auditors) to localStorage on change
   useEffect(() => {
-    if (!walletAddress || lastLoadedAddressRef.current !== walletAddress) return;
+    if (!walletAddress || loadedAuditorsFor !== walletAddress) return;
     try {
       localStorage.setItem(
         `arcanum_disclosure_${walletAddress}`,
         JSON.stringify(auditors)
       );
-    } catch (e) {
+    } catch {
       // silent fail
     }
-  }, [auditors, walletAddress]);
+  }, [auditors, walletAddress, loadedAuditorsFor]);
 
   // Resolve detected network string to our NetworkType
   const resolveNetwork = (net: string): NetworkType =>

@@ -3,17 +3,20 @@ import { useSession } from '../context/SessionContext';
 import { VerifiedBadge } from '../components/VerifiedBadge';
 import { RedactedValue } from '../components/RedactedValue';
 import { ArrowUpRight, ArrowDownLeft, Shield, Eye, Network, ExternalLink } from 'lucide-react';
-import type { PaymentTransaction } from '../mocks/payments';
-import { isRealTxHash } from '../lib/useHorizon';
+import type { PaymentTransaction } from '../types/payments';
+import { isRealTxHash, useXlmBalance } from '../lib/useHorizon';
 import { explorerTxUrl } from '../config/contracts';
 
 export const DashboardOverview: React.FC = () => {
   const {
     payments,
     network,
+    walletAddress,
     setActiveTab,
     setSelectedTx
   } = useSession();
+
+  const liveBalance = useXlmBalance(walletAddress);
 
   const handleInspectTx = (tx: PaymentTransaction) => {
     setSelectedTx(tx);
@@ -74,9 +77,13 @@ export const DashboardOverview: React.FC = () => {
             <span className="card-label">Compliance Status</span>
             <VerifiedBadge type="verified" text="Active" />
           </div>
-          <div className="card-val" style={{ color: 'var(--color-success)', textShadow: '0 0 10px rgba(0,230,118,0.2)' }}>
-            Compliant
-          </div>
+          {payments.length > 0 ? (
+            <div className="card-val" style={{ color: 'var(--color-success)', textShadow: '0 0 10px rgba(0,230,118,0.2)' }}>
+              Compliant
+            </div>
+          ) : (
+            <div className="card-val">No checks yet</div>
+          )}
           <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
             Checked against the demo sanctions register.
           </p>
@@ -85,20 +92,14 @@ export const DashboardOverview: React.FC = () => {
         <div className="card-premium">
           <div className="card-header-flex">
             <span className="card-label">Treasury</span>
-            <VerifiedBadge type="solvency" text="Verified" />
           </div>
           <div className="card-val">
-            <RedactedValue 
-              value="$142,590,480.00" 
-              type="blur" 
-              badgeText="Solvent" 
-              allowReveal={true}
-              tooltipText="Proof of solvency verified: Assets exceed liabilities" 
-            />
-            <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', fontWeight: 400 }}>(demo)</span>
+            {liveBalance
+              ? `${parseFloat(liveBalance).toLocaleString(undefined, { minimumFractionDigits: 2 })} XLM`
+              : 'No balance yet'}
           </div>
           <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-            Assets: Liabilities ratio verified without exposing exact ledger balance.
+            Your testnet wallet balance. It is public on Stellar.
           </p>
         </div>
       </div>
@@ -124,9 +125,6 @@ export const DashboardOverview: React.FC = () => {
       <div className="table-container">
         <div className="table-header-bar">
           <h3 className="table-title">Recent Transactions</h3>
-          <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', fontFamily: 'var(--font-mono)' }}>
-            Stellar testnet ledger index: #61892842
-          </span>
         </div>
         <div style={{ overflowX: 'auto' }}>
           <table className="custom-table">
@@ -141,6 +139,13 @@ export const DashboardOverview: React.FC = () => {
               </tr>
             </thead>
             <tbody>
+              {payments.length === 0 && (
+                <tr>
+                  <td colSpan={6} style={{ textAlign: 'center', color: 'var(--color-text-muted)', padding: '2rem' }}>
+                    No payments yet
+                  </td>
+                </tr>
+              )}
               {payments.map((tx) => (
                 <tr key={tx.id}>
                   <td>

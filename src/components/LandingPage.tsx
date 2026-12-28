@@ -2,8 +2,7 @@
 
 import React, { useState } from 'react';
 import { useSession } from '../context/SessionContext';
-import { Lock, Wallet, ArrowRight, ExternalLink, AlertTriangle } from 'lucide-react';
-import { VerifiedBadge } from './VerifiedBadge';
+import { Wallet, ArrowRight, ExternalLink, AlertTriangle } from 'lucide-react';
 import { FeatureBreakdown } from './FeatureBreakdown';
 import { SupportingFeatureGrid } from './SupportingFeatureGrid';
 import { LiveOnChainStrip } from './LiveOnChainStrip';
@@ -164,56 +163,6 @@ export const LandingPage: React.FC = () => {
                   </p>
                 </div>
               )}
-            </div>
-          </div>
-
-          {/* Right Column: Visual Preview Card (Redacted styling) */}
-          <div className="landing-hero-preview">
-            <div className="card-premium accented landing-preview-card">
-              <div style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '1rem', marginBottom: '1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-secondary)', letterSpacing: '0.05em' }}>
-                  SIMULATED LEDGER ENTRY
-                </span>
-                <span className="badge-proof" style={{ fontSize: '0.65rem' }}>
-                  zk_snark_proof_0x8f3c...
-                </span>
-              </div>
-
-              {/* Redacted Balance Element */}
-              <div style={{ marginBottom: '1.5rem' }}>
-                <span style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', display: 'block', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  Treasury Assets
-                </span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '0.25rem' }}>
-                  <span className="card-val" style={{ fontSize: '1.75rem', margin: 0, letterSpacing: '-0.02em' }}>
-                    <span className="redacted-blur" style={{ filter: 'blur(4px)' }}>$142,590,480.00</span>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', fontWeight: 400 }}>(demo)</span>
-                  </span>
-                  <VerifiedBadge type="solvency" text="Solvency Verified" glow={false} />
-                </div>
-              </div>
-
-              {/* Redacted Transactions Table Row */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', backgroundColor: 'var(--bg-input)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
-                <div style={{ display: 'flex', justifySelf: 'stretch', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                  <span style={{ color: 'var(--color-text-secondary)' }}>Destination Address</span>
-                  <span style={{ color: 'var(--color-text-secondary)' }}>Amount (Redacted)</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem' }}>GB...4ZK9</span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span className="redacted-dot-bar" style={{ width: '60px' }} />
-                    <span className="redacted-status" style={{ fontSize: '0.65rem', padding: '1px 4px' }}>
-                      Masked
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ marginTop: '1.25rem', fontSize: '0.75rem', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <Lock size={12} style={{ color: 'var(--color-accent)' }} />
-                <span>Balances are validated cryptographically without exposing quantities.</span>
-              </div>
             </div>
           </div>
 

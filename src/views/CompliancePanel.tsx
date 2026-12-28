@@ -15,7 +15,7 @@ export const CompliancePanel: React.FC = () => {
       <div className="view-title-block">
         <h1 className="view-title">Compliance & Auditing Control</h1>
         <p className="view-desc">
-          Proof records from this session, with sample data and a preview of auditor access.
+          Proof records from this session, and a preview of auditor access.
         </p>
       </div>
 
