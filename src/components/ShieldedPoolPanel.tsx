@@ -130,7 +130,7 @@ export const ShieldedPoolPanel: React.FC = () => {
             : 'Connect wallet'}
         </div>
         <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginTop: '0.4rem', lineHeight: 1.5 }}>
-          Deposits and withdrawals are visible on-chain. Sending between pool balances reveals no amount — only a proof hash.
+          Deposits and withdrawals are visible on-chain. Sending between pool balances makes no token transfer, but sender, recipient and amount are still visible in the call.
         </p>
       </div>
 

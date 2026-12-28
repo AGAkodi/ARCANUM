@@ -247,7 +247,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         associatedEntity: payment.counterpartyMasked,
         status: 'Passed',
         verificationHash: payment.zkProofHash,
-        policyDetails: 'OFAC SDN screening check',
+        policyDetails: 'Demo sanctions register check',
         txHash: payment.stellarTxHash
       };
       addComplianceProof(newCompliance);

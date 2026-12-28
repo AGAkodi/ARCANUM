@@ -61,7 +61,7 @@ export const LiveOnChainStrip: React.FC = () => {
             Transfers verified on-chain with zero-knowledge proofs. Shielded transfers skip the token transfer, and call arguments stay visible.
           </div>
           <div style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)', marginTop: '4px', letterSpacing: '0.02em' }}>
-            cargo&nbsp;test&nbsp;4/4 · nargo&nbsp;test&nbsp;3/3 · UltraHonk proofs verified
+            cargo&nbsp;test&nbsp;17/17 · nargo&nbsp;test&nbsp;15/15 · UltraHonk proofs verified
           </div>
         </div>
       </div>

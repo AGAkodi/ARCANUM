@@ -44,7 +44,7 @@ export const PageFooter: React.FC<PageFooterProps> = ({ onNavClick }) => {
             <span className="logo-text" style={{ fontStyle: 'normal', letterSpacing: '0.15em', fontSize: '1.1rem' }}>ΛRCΛNUM</span>
           </div>
           <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)', lineHeight: 1.5, maxWidth: '280px' }}>
-            Confidential institutional payments on Stellar.
+            Compliance proofs for payments on Stellar.
           </p>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: 'var(--color-text-muted)', marginTop: '0.25rem' }}>
             <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--color-success)', display: 'inline-block', boxShadow: '0 0 6px var(--color-success)' }} />
@@ -61,7 +61,7 @@ export const PageFooter: React.FC<PageFooterProps> = ({ onNavClick }) => {
             Overview
           </button>
           <button onClick={() => handleNavClick('send')} style={{ background: 'transparent', border: 'none', padding: 0, fontSize: '0.825rem', color: 'var(--color-text-secondary)', cursor: 'pointer', textAlign: 'left' }} className="footer-nav-link">
-            Confidential Send
+            Send Payment
           </button>
           <button onClick={() => handleNavClick('explorer')} style={{ background: 'transparent', border: 'none', padding: 0, fontSize: '0.825rem', color: 'var(--color-text-secondary)', cursor: 'pointer', textAlign: 'left' }} className="footer-nav-link">
             ZK Explorer

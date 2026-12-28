@@ -23,7 +23,7 @@ import {
 
 const NAV_ITEMS = [
   { id: 'overview',    label: 'Overview',          Icon: LayoutDashboard },
-  { id: 'send',        label: 'Confidential Send',  Icon: Send },
+  { id: 'send',        label: 'Send Payment',  Icon: Send },
   { id: 'explorer',    label: 'ZK Explorer',        Icon: Search },
   { id: 'compliance',  label: 'Compliance Panel',   Icon: ShieldCheck },
   { id: 'treasury',    label: 'Treasury Solvency',  Icon: Vault },

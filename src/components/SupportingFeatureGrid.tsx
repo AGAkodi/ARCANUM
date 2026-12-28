@@ -48,7 +48,7 @@ export const SupportingFeatureGrid: React.FC = () => {
     },
     {
       title: 'Tokenized Asset Settlement',
-      desc: 'Settle bonds, invoices, and real-world assets on-chain with full transaction privacy.',
+      desc: 'Settle bonds, invoices, and real-world assets on-chain with compliance proofs.',
       icon: <Layers size={18} />
     }
   ];

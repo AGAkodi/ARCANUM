@@ -1,10 +1,10 @@
 # ΛRCΛNUM ZK Circuits
 
-Noir circuits powering the confidential payment flow.
+Noir circuits behind the ARCANUM payment flow.
 
 ## Toolchain (pinned for on-chain compatibility)
 
-The on-chain verifier ([ultrahonk-soroban-verifier](https://github.com/yugocabrio/rs-soroban-ultrahonk), used by `contracts/zbank_verifier`) expects the bb 0.87 proof format with a **keccak transcript**, so the whole stack is pinned to:
+The on-chain verifier ([ultrahonk-soroban-verifier](https://github.com/yugocabrio/rs-soroban-ultrahonk), used by `contracts/arcanum_verifier`) expects the bb 0.87 proof format with a **keccak transcript**, so the whole stack is pinned to:
 
 | Tool | Version | Where |
 |---|---|---|
@@ -25,11 +25,14 @@ curl -sL https://github.com/AztecProtocol/aztec-packages/releases/download/v0.87
 
 | Circuit | Proves | Private inputs | Public inputs |
 |---|---|---|---|
-| `compliance_circuit` | Recipient is NOT on the sanctions list | `recipient_hash` | `sanctions_list[10]` |
-| `amount_circuit` | `amount >= min_amount && amount <= balance` | `amount`, `balance` | `min_amount` |
+| `compliance_circuit` | Recipient is NOT on the sanctions list | `sanctions_list[10]` | `recipient_hash`, commitment of the list |
+| `amount_circuit` | `amount >= min_amount && amount <= balance` | `balance` | `amount`, `min_amount` |
 | `solvency_circuit` | `total_assets > total_liabilities` | `total_assets`, `total_liabilities` | — |
 | `payroll_circuit` | pool covers payroll + floor, and every recipient is approved | `salaries[4]`, `employee_hashes[4]`, `pool_balance` | `approved_employees[10]`, `min_balance_after` |
 | `toy_circuit` | `age >= min_age` (hello-world example) | `age` | `min_age` |
+| `screened_payment_spike` | A Stellar Private Payments note went to a recipient with an unexpired screening record | `amount`, `recipient_key`, `blinding`, `valid_until`, Merkle path | `commitment`, `screening_root`, `today` |
+
+`screened_payment_spike` is a design trial. It passes `nargo test` but has no proof artifacts and no contract uses it.
 
 ## Build, prove, verify
 
@@ -64,6 +67,6 @@ browser bundle breaks under Next's webpack, so `scripts/copy-bb.mjs`
 (postinstall) copies it to `public/bb/` and the app loads it at runtime.
 
 After changing a circuit: recompile + reprove (commands above), copy the new
-ACIR to `src/circuits/`, and **redeploy `contracts/zbank_verifier`** — the VKs
+ACIR to `src/circuits/`, and **redeploy `contracts/arcanum_verifier`** — the VKs
 stored in the deployed contract are immutable, and stale VKs will reject the
 new proofs. Update `src/config/contracts.ts` with the new contract id.

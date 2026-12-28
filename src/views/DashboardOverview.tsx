@@ -30,7 +30,7 @@ export const DashboardOverview: React.FC = () => {
         <div>
           <h1 className="view-title">Institutional Overview</h1>
           <p className="view-desc">
-            Secure confidential transactions built on Stellar. Complete privacy enabled via zero-knowledge proofs.
+            Payments on Stellar Testnet that settle only after their proofs verify.
           </p>
         </div>
         
@@ -56,7 +56,7 @@ export const DashboardOverview: React.FC = () => {
       <div className="dashboard-grid">
         <div className="card-premium accented">
           <div className="card-header-flex">
-            <span className="card-label">Confidential Transfers</span>
+            <span className="card-label">Transfers</span>
             <div style={{ color: 'var(--color-accent)' }}>
               <ArrowUpRight size={20} />
             </div>
@@ -78,7 +78,7 @@ export const DashboardOverview: React.FC = () => {
             Compliant
           </div>
           <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-            Real-time OFAC / sanctions validation executed via zk-proof parameters.
+            Checked against the demo sanctions register.
           </p>
         </div>
 
@@ -106,7 +106,7 @@ export const DashboardOverview: React.FC = () => {
       {/* Hero Call to Action Row */}
       <div className="card-premium" style={{ marginBottom: '2.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem', background: 'radial-gradient(ellipse at top right, rgba(0, 229, 255, 0.08), transparent)' }}>
         <div style={{ flex: 1, minWidth: '300px' }}>
-          <h2 style={{ fontSize: '1.15rem', fontWeight: 600, marginBottom: '0.5rem' }}>Send Confidential Transfer</h2>
+          <h2 style={{ fontSize: '1.15rem', fontWeight: 600, marginBottom: '0.5rem' }}>Send a Payment</h2>
           <p style={{ fontSize: '0.875rem', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
             Submit a secure payment on Stellar. The transaction amount and recipient identity will be completely redacted from public ledgers, while remaining verified and audit-compliant.
           </p>
@@ -116,14 +116,14 @@ export const DashboardOverview: React.FC = () => {
           onClick={() => setActiveTab('send')}
         >
           <Shield size={16} />
-          Send Confidential Payment
+          Send Payment
         </button>
       </div>
 
       {/* Recent Payments Table */}
       <div className="table-container">
         <div className="table-header-bar">
-          <h3 className="table-title">Recent Confidential Ledger Transactions</h3>
+          <h3 className="table-title">Recent Transactions</h3>
           <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', fontFamily: 'var(--font-mono)' }}>
             Stellar testnet ledger index: #61892842
           </span>

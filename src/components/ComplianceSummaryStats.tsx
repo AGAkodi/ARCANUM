@@ -33,7 +33,7 @@ export const ComplianceSummaryStats: React.FC<ComplianceSummaryStatsProps> = ({ 
         </div>
         <div className="card-val">{totalProofs}</div>
         <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-          Cryptographic zero-knowledge proofs compiled on-chain.
+          Proof records shown in this session, including sample data.
         </p>
       </div>
 
@@ -57,7 +57,7 @@ export const ComplianceSummaryStats: React.FC<ComplianceSummaryStatsProps> = ({ 
         </div>
         <div className="card-val">{activeViewers}</div>
         <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-          Auditors holding active decryption keys.
+          Viewers switched on in this preview.
         </p>
       </div>
 

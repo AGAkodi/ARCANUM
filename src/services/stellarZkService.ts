@@ -188,7 +188,7 @@ export const stellarZkService = {
       onProgress('success', 'Compliance proof generated. Address not on the sanctions register.');
       return proof;
     } catch {
-      onProgress('failed', 'Address flagged by OFAC SDN register. Transaction blocked.');
+      onProgress('failed', 'Address matched the demo sanctions register. Transaction blocked.');
       throw new Error('Compliance verification failed: Sanctioned address match');
     }
   },

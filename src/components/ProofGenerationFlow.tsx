@@ -39,16 +39,16 @@ export const ProofGenerationFlow: React.FC<ProofGenerationFlowProps> = ({
     {
       id: 0,
       label: 'Generating Compliance Proof',
-      subtext: 'Proving identity & SDN whitelist status without exposing public keys',
-      activeMessage: 'Hashing compliance credentials & querying OFAC SDN local Merkle trees...',
-      successMessage: 'Compliance proof compiled. Zero watchlist matches found.'
+      subtext: 'Proving the recipient is not on the demo sanctions register',
+      activeMessage: 'Hashing the recipient and checking it against the demo register...',
+      successMessage: 'Compliance proof generated. Recipient is not on the demo register.'
     },
     {
       id: 1,
-      label: 'Generating Confidential Amount Proof',
-      subtext: 'Proving positive range & asset limits without revealing quantities',
-      activeMessage: 'Assembling zk-SNARK constraint matrix for balance commitment range...',
-      successMessage: 'Range proof generated. Ledger balances validated.'
+      label: 'Generating Amount Proof',
+      subtext: 'Proving the amount is above zero and within the wallet balance',
+      activeMessage: 'Building the range proof...',
+      successMessage: 'Range proof generated.'
     },
     {
       id: 2,
@@ -112,7 +112,7 @@ export const ProofGenerationFlow: React.FC<ProofGenerationFlowProps> = ({
         if (!active) return;
         onFailure(
           err?.message?.includes('Compliance')
-            ? 'Compliance screening rejected recipient address (OFAC SDN matching flag).'
+            ? 'Compliance screening rejected recipient address (matched the demo register).'
             : err?.message || 'On-chain proof verification rejected.'
         );
       }

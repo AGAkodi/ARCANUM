@@ -56,9 +56,9 @@ export const SendPaymentFlow: React.FC = () => {
   return (
     <div className="animate-fade-in">
       <div className="view-title-block">
-        <h1 className="view-title">Confidential Payment Generator</h1>
+        <h1 className="view-title">Send a Payment</h1>
         <p className="view-desc">
-          Transact securely on Stellar without revealing identities or transaction sizes. Compliance rules are enforced via privacy-preserving proofs.
+          Each payment settles only after its proofs verify on-chain. Sender, recipient and amount are visible on Stellar.
         </p>
       </div>
 
@@ -143,7 +143,7 @@ export const SendPaymentFlow: React.FC = () => {
                 onChange={(e) => setMemo(e.target.value)}
               />
               <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginTop: '4px', display: 'block' }}>
-                Only readable by authorized auditors through selective disclosure keys.
+                Saved in this browser only. Not sent on-chain.
               </span>
             </div>
 
@@ -169,7 +169,7 @@ export const SendPaymentFlow: React.FC = () => {
                     Simulate Blocked/Sanctioned Recipient
                   </span>
                   <span style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)', display: 'block', marginTop: '2px' }}>
-                    Test the OFAC sanctions screening alert. Demonstrates automated compliance rejection.
+                    Adds the recipient to the demo register to show a blocked payment.
                   </span>
                 </div>
               </label>

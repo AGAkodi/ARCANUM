@@ -55,12 +55,12 @@ export const FeatureBreakdown: React.FC<FeatureBreakdownProps> = ({ features }) 
             <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-secondary)', letterSpacing: '0.05em', alignSelf: 'flex-start' }}>OFF-CHAIN COMPLIANCE FLOW</span>
             
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', width: '100%', justifyContent: 'space-between', padding: '8px 0' }}>
-              {/* KYC Step */}
+              {/* Recipient step */}
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
                 <div style={{ width: '36px', height: '36px', borderRadius: '8px', border: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-text-secondary)', backgroundColor: 'var(--bg-input)' }}>
                   <Database size={16} />
                 </div>
-                <span style={{ fontSize: '0.6rem', color: 'var(--color-text-muted)' }}>KYC DATA</span>
+                <span style={{ fontSize: '0.6rem', color: 'var(--color-text-muted)' }}>RECIPIENT</span>
               </div>
 
               {/* Arrow */}
@@ -171,7 +171,7 @@ export const FeatureBreakdown: React.FC<FeatureBreakdownProps> = ({ features }) 
           How It Works
         </h2>
         <p style={{ fontSize: '0.9rem', color: 'var(--color-text-secondary)', maxWidth: '540px', margin: '0 auto' }}>
-          Cryptographic privacy built on top of Stellar, meeting the demands of strict corporate verification.
+          What runs on Stellar Testnet today, and what is still a preview.
         </p>
       </div>
 

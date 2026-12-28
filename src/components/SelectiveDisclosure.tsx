@@ -96,7 +96,7 @@ export const SelectiveDisclosure: React.FC<SelectiveDisclosureProps> = ({ viewer
             Selective Disclosure & Authorized Viewers
           </h2>
           <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', maxWidth: '750px', lineHeight: 1.5 }}>
-            Grant specific parties the ability to decrypt and view transaction details. All other observers see only verified proof hashes.
+            Interface preview. No records are encrypted and no keys are issued yet, so these controls change what this screen shows and nothing on-chain.
           </p>
         </div>
         
@@ -305,7 +305,7 @@ export const SelectiveDisclosure: React.FC<SelectiveDisclosureProps> = ({ viewer
                     </div>
                   ) : (
                     <p style={{ color: 'var(--color-error)', fontStyle: 'italic' }}>
-                      Access has been revoked. Decryption keys are invalidated on-chain.
+                      Access is switched off in this preview. No keys exist on-chain yet.
                     </p>
                   )}
                 </div>

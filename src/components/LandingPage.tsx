@@ -33,23 +33,23 @@ export const LandingPage: React.FC = () => {
   const landingFeatures = [
     {
       id: 'confidential_payments',
-      name: 'Confidential Payments',
-      subtext: 'Transact without exposing your book',
-      body: 'Every payment your institution makes is visible to anyone monitoring your wallet address on a public blockchain. ΛRCΛNUM adds compliance you can prove. Before a payment settles, zero-knowledge proofs show the recipient is clear of a sanctions register and the amount is in range, and a Soroban contract verifies them on-chain. The register itself is never published, only a commitment to it. Amount hiding at the protocol level is being built across the Stellar ecosystem, and ΛRCΛNUM is designed to sit on those rails.',
+      name: 'Compliance-Gated Payments',
+      subtext: 'Checked before it settles',
+      body: 'Every payment your institution makes is visible to anyone monitoring your wallet address on a public blockchain. ΛRCΛNUM adds compliance you can prove. Before a payment settles, zero-knowledge proofs show the recipient is clear of a sanctions register and the amount is in range, and a Soroban contract verifies them on-chain. The register itself is never published, only a commitment to it. Sender, recipient and amount are still public on Stellar today.',
       visualType: 'payments' as const
     },
     {
       id: 'zk_compliance',
       name: 'Zero Knowledge Compliance',
-      subtext: 'Compliant by proof, not disclosure',
-      body: "Regulatory compliance shouldn't require handing over raw identity data. ΛRCΛNUM runs KYC matching and OFAC SDN sanctions screening locally, off-chain, before a transaction is submitted. The result is a cryptographic compliance proof — a mathematical guarantee that all checks passed — submitted on-chain in place of the underlying data. Regulators and counterparties receive confirmation of compliance, not access to your client records.",
+      subtext: 'A proof tied to every payment',
+      body: "Before a payment settles, a zero-knowledge proof shows the recipient is not on a register whose commitment is pinned in the contract. The proof is bound to that recipient, so it cannot be reused for someone else. On testnet the register is a 10-entry demo list. KYC checks and OFAC data are not connected yet.",
       visualType: 'compliance' as const
     },
     {
       id: 'selective_disclosure',
       name: 'Selective Disclosure',
-      subtext: 'Privacy by default',
-      body: "Not everyone should see everything, but some people need to see something. ΛRCΛNUM's selective disclosure system lets institutions issue specific viewing permissions to auditors, regulators, or internal finance teams — granting access to decrypt and view particular transaction records without opening up the full ledger. Everyone else sees zero. Permissions can be granted and revoked at any time from the Compliance Panel.",
+      subtext: 'Interface preview',
+      body: "A preview of how an institution would manage auditor access. This screen is an interface mock-up: no records are encrypted and no keys are issued yet.",
       visualType: 'disclosure' as const
     },
     {
@@ -106,10 +106,10 @@ export const LandingPage: React.FC = () => {
               ZK-STELLAR PLATFORM
             </div>
             <h1 className="landing-title">
-              Confidential Institutional Payments on Stellar
+              Compliance Proofs for Payments on Stellar
             </h1>
             <p className="landing-subtitle">
-              Transact securely on a public blockchain with absolute financial privacy. Enforce local compliance controls, prove treasury solvency, and manage audit disclosures using zero-knowledge proofs.
+              Settle a payment only after a zero-knowledge proof shows the recipient was checked. Running on Stellar Testnet.
             </p>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '2rem' }}>
