@@ -14,14 +14,15 @@ export const LandingPage: React.FC = () => {
   const [connecting, setConnecting] = useState(false);
 
   const handleConnectClick = async () => {
+    if (freighterInstalled === false) {
+      window.open('https://varialwallet.com/', '_blank', 'noopener,noreferrer');
+      return;
+    }
     setConnecting(true);
     try {
       await connectWallet();
     } catch (err) {
       console.error(err);
-      if (freighterInstalled === false) {
-        window.open('https://www.freighter.app/', '_blank', 'noopener,noreferrer');
-      }
     } finally {
       setConnecting(false);
     }
@@ -84,7 +85,7 @@ export const LandingPage: React.FC = () => {
           ) : notInstalled ? (
             <>
               <ExternalLink size={14} />
-              <span>Install Freighter</span>
+              <span>Install Varial</span>
             </>
           ) : (
             <>
@@ -128,7 +129,7 @@ export const LandingPage: React.FC = () => {
                   ) : notInstalled ? (
                     <>
                       <ExternalLink size={16} />
-                      <span>Install Freighter Extension</span>
+                      <span>Install Varial Extension</span>
                     </>
                   ) : (
                     <>
@@ -145,9 +146,9 @@ export const LandingPage: React.FC = () => {
                 <div className="animate-fade-in" style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '10px 14px', background: 'rgba(255, 152, 0, 0.06)', border: '1px solid rgba(255, 152, 0, 0.2)', borderRadius: '8px', maxWidth: '480px' }}>
                   <AlertTriangle size={14} style={{ color: '#ff9800', flexShrink: 0, marginTop: '2px' }} />
                   <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
-                    Freighter wallet extension is required. Install it from{' '}
-                    <a href="https://www.freighter.app/" target="_blank" rel="noopener noreferrer" style={{ color: '#ff9800', textDecoration: 'underline' }}>
-                      freighter.app
+                    The Varial wallet extension (formerly Freighter) is required. Install it from{' '}
+                    <a href="https://varialwallet.com/" target="_blank" rel="noopener noreferrer" style={{ color: '#ff9800', textDecoration: 'underline' }}>
+                      varialwallet.com
                     </a>
                     , then refresh this page.
                   </p>

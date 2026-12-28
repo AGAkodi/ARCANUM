@@ -23,14 +23,14 @@ A business paying people on a public ledger has two needs that pull against each
 
 * **App**: https://arcanum.vercel.app
 * **Network**: Stellar Testnet
-* **Wallet**: Freighter (Chrome extension required)
+* **Wallet**: Varial, formerly Freighter (Chrome extension required)
 
 To test the full flow:
 
-1. Install Freighter and switch it to Testnet
+1. Install Varial and switch it to Testnet
 2. Fund your testnet wallet at https://lab.stellar.org/account/fund
 3. Connect your wallet in ARCANUM
-4. Send a payment — watch the ZK proof stages complete, sign with Freighter, confirm the real txHash on Stellar testnet
+4. Send a payment — watch the ZK proof stages complete, sign with Varial, confirm the real txHash on Stellar testnet
 
 ## What ZK Is Actually Doing
 
@@ -81,7 +81,7 @@ Both proofs are generated client-side in the browser using Noir + Barretenberg (
 | ZK proof engine | Barretenberg (bb 0.87.0, keccak transcripts) |
 | Browser proof generation | bb.js (loaded at runtime from public/bb/) |
 | Frontend | Next.js 15 (App Router), TypeScript |
-| Wallet | Freighter (via @stellar/freighter-api) |
+| Wallet | Varial (via @stellar/freighter-api) |
 | Stellar SDK | @stellar/stellar-sdk |
 | On-chain data | Stellar Horizon API (testnet) |
 
@@ -102,9 +102,9 @@ User fills payment form (recipient, amount)
   → Returns proof bytes
         │
         ▼
-[Freighter — user signs]
+[Varial — user signs]
   Transaction built with both proof bytes
-  User approves in Freighter popup
+  User approves in Varial popup
         │
         ▼
 [Stellar Testnet — on-chain]
@@ -189,7 +189,7 @@ ARCANUM/
 
 * Node.js 18+
 * pnpm (`npm install -g pnpm`)
-* Freighter browser extension
+* Varial browser extension
 
 ### Setup
 
@@ -230,7 +230,7 @@ means a deployment cannot end up pointed at a half-updated set of addresses.
 pnpm dev
 ```
 
-Open `http://localhost:3000`, connect Freighter (set to Testnet), fund your wallet at `lab.stellar.org/account/fund`, and send a payment.
+Open `http://localhost:3000`, connect Varial (set to Testnet), fund your wallet at `lab.stellar.org/account/fund`, and send a payment.
 
 ### Tests
 
@@ -284,11 +284,11 @@ We're being honest about this as the hackathon brief requests.
 
 | Feature | Status | Notes |
 | :--- | :--- | :--- |
-| Wallet connect (Freighter) | ✅ Real | Live Freighter integration |
+| Wallet connect (Varial) | ✅ Real | Live Varial integration |
 | ZK compliance proof | ✅ Real | Real Noir circuit, real proof bytes |
 | ZK amount range proof | ✅ Real | Real Noir circuit, real proof bytes |
 | On-chain proof verification | ✅ Real | Soroban contract on Stellar testnet |
-| Freighter signing | ✅ Real | Tested end-to-end, real txHash |
+| Varial signing | ✅ Real | Tested end-to-end, real txHash |
 | Stellar transaction | ✅ Real | Funds move on testnet |
 | Live wallet balance | ✅ Real | Horizon API |
 | Compliance failure case | ✅ Real | Sanctioned recipient blocks payment |
@@ -348,6 +348,6 @@ Built for the Real-World ZK on Stellar Hackathon
 * [Noir Language](https://noir-lang.org/)
 * [Barretenberg](https://github.com/AztecProtocol/barretenberg)
 * [Soroban Smart Contracts](https://soroban.stellar.org/)
-* [Freighter Wallet](https://www.freighter.app/)
+* [Varial Wallet](https://varialwallet.com/)
 * [rs-soroban-ultrahonk verifier](https://github.com/yugocabrio/rs-soroban-ultrahonk)
 * [Stellar Expert Testnet Explorer](https://stellar.expert/explorer/testnet/)

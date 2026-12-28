@@ -111,13 +111,13 @@ async function submitPoolOp(
 
   const prepared = await server.prepareTransaction(tx);
 
-  onProgress('generating', 'Awaiting signature in Freighter...');
+  onProgress('generating', 'Awaiting signature in Varial...');
   const signed = await freighter.signTransaction(prepared.toXDR(), {
     networkPassphrase: CONTRACTS.networkPassphrase,
     address: sourceAddress,
   });
   if (signed.error || !signed.signedTxXdr) {
-    onProgress('failed', signed.error?.message || 'Signature rejected in Freighter.');
+    onProgress('failed', signed.error?.message || 'Signature rejected in Varial.');
     throw new Error(signed.error?.message || 'Transaction signing rejected');
   }
 
@@ -279,13 +279,13 @@ export const stellarZkService = {
     // where an invalid proof gets rejected before the user signs anything.
     const prepared = await server.prepareTransaction(tx);
 
-    onProgress('generating', 'Awaiting signature in Freighter...');
+    onProgress('generating', 'Awaiting signature in Varial...');
     const signed = await freighter.signTransaction(prepared.toXDR(), {
       networkPassphrase: CONTRACTS.networkPassphrase,
       address: payment.sender,
     });
     if (signed.error || !signed.signedTxXdr) {
-      onProgress('failed', signed.error?.message || 'Signature rejected in Freighter.');
+      onProgress('failed', signed.error?.message || 'Signature rejected in Varial.');
       throw new Error(signed.error?.message || 'Transaction signing rejected');
     }
 
@@ -460,11 +460,11 @@ export const stellarZkService = {
     try {
       if (!options?.walletAddress) {
         onStepChange(0, 'failed', 'No wallet connected.');
-        throw new Error('Connect a Freighter wallet before sending');
+        throw new Error('Connect a Varial wallet before sending');
       }
       if (options.network && options.network !== 'testnet') {
-        onStepChange(0, 'failed', 'Switch Freighter to TESTNET — the verifier contract lives there.');
-        throw new Error('Wrong network: switch Freighter to testnet');
+        onStepChange(0, 'failed', 'Switch Varial to TESTNET — the verifier contract lives there.');
+        throw new Error('Wrong network: switch Varial to testnet');
       }
 
       // Step 1: Compliance

@@ -47,7 +47,7 @@ export const DashboardOverview: React.FC = () => {
             {network === 'testnet' ? 'Testnet' : 'Mainnet'}
           </span>
           <span style={{ fontSize: '0.65rem', color: 'var(--color-text-muted)' }}>
-            via Freighter
+            via Varial
           </span>
         </div>
       </div>

@@ -201,11 +201,8 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
 
       if (!isConnected) {
-        const mockAddress = 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
-        setWalletAddress(mockAddress);
-        setWalletConnected(true);
-        setActiveTab('overview');
-        return;
+        setFreighterInstalled(false);
+        throw new Error('Varial is not installed. Install it, reload this page, then connect.');
       }
 
       const { address, error } = await requestAccess();

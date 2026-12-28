@@ -196,7 +196,7 @@ export const TreasuryOverview: React.FC = () => {
     const { Contract, TransactionBuilder, Address, nativeToScVal, BASE_FEE, rpc } = sdk;
     
     if (!walletAddress) {
-      throw new Error("Freighter wallet is not connected.");
+      throw new Error("Varial wallet is not connected.");
     }
     
     const server = new rpc.Server(CONTRACTS.sorobanRpcUrl);

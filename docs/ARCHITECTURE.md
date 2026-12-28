@@ -4,14 +4,14 @@ Describes the code as deployed on Stellar Testnet. Last updated December 2026.
 
 ## 1. Overview
 
-ARCANUM is a testnet prototype that gates Stellar payments on zero-knowledge compliance proofs. A payment settles only if two zero-knowledge proofs verify inside a contract: the recipient is not on a sanctions register, and the amount is in range. Proofs are generated in the browser, signed with Freighter, and verified with Stellar's BN254 host functions.
+ARCANUM is a testnet prototype that gates Stellar payments on zero-knowledge compliance proofs. A payment settles only if two zero-knowledge proofs verify inside a contract: the recipient is not on a sanctions register, and the amount is in range. Proofs are generated in the browser, signed with Varial, and verified with Stellar's BN254 host functions.
 
 Two settlement routes exist, chosen per payment:
 
 - Verified route: `arcanum_verifier.verify_payment` verifies both proofs, then transfers native XLM.
 - Shielded route: `arcanum_pool.shielded_transfer` verifies the same proofs, then moves value between internal pool balances with no token transfer.
 
-Why Stellar: the BN254 host functions (Protocol 25, extended in 26) make UltraHonk verification practical inside a contract, the `keccak256` host function hashes proofs, the Stellar Asset Contract (SEP-41) custodies XLM, and `require_auth` with Freighter handles signing. The app uses Soroban RPC to simulate, submit and poll transactions (`getEvents` is planned) and Horizon for balances and records.
+Why Stellar: the BN254 host functions (Protocol 25, extended in 26) make UltraHonk verification practical inside a contract, the `keccak256` host function hashes proofs, the Stellar Asset Contract (SEP-41) custodies XLM, and `require_auth` with Varial handles signing. The app uses Soroban RPC to simulate, submit and poll transactions (`getEvents` is planned) and Horizon for balances and records.
 
 ## 2. System
 
@@ -21,7 +21,7 @@ flowchart LR
     UI["Next.js dashboard"]
     PROVER["Noir and bb.js prover (WASM)"]
   end
-  FR["Freighter wallet"]
+  FR["Varial wallet"]
   subgraph Stellar["Stellar Testnet"]
     RPC["Soroban RPC"]
     HZ["Horizon"]
@@ -53,7 +53,7 @@ Code: circuits in `circuits/`, contracts in `contracts/`, browser prover in `src
 sequenceDiagram
   participant U as Operator
   participant B as Browser prover
-  participant F as Freighter
+  participant F as Varial
   participant R as Soroban RPC
   participant P as arcanum_pool
   U->>B: recipient and amount
@@ -71,7 +71,7 @@ sequenceDiagram
 
 1. The operator enters a recipient and an amount in stroops.
 2. The browser proves compliance against the sanctions register and proves the amount range using the sender's Horizon balance. The register is a one-entry demo list. For the sanctioned-case demo the UI also adds the recipient when the address contains the text SANCTION or the demo toggle is on, so a real sanctioned address outside the demo list would pass.
-3. `prepareTransaction` simulates the call, which rejects a bad proof or an insufficient balance before signing. Freighter signs, then the transaction is submitted and polled. A failure reverts the whole invocation.
+3. `prepareTransaction` simulates the call, which rejects a bad proof or an insufficient balance before signing. Varial signs, then the transaction is submitted and polled. A failure reverts the whole invocation.
 4. The dashboard links the explorer and shows the proof hash returned by the contract.
 
 The verified route follows the same steps and ends with a native token transfer.
@@ -140,7 +140,7 @@ Testing: the contracts have 8 tests (verifier) and 9 (pool). Every circuit has `
 
 Open source: the repository is public under the MIT license, covering contracts, circuits, frontend, scripts and docs. Compiled circuit artifacts and a pinned toolchain let deployments be reproduced from source.
 
-Ecosystem fit: SDF's Confidential Tokens and teams such as Nethermind are building privacy rails. ARCANUM works one layer up, with compliance proofs bound to the payment, a per-payment choice of route and an operator-facing product. It reuses the UltraHonk verifier crate, Freighter, the Stellar SDK and the SAC.
+Ecosystem fit: SDF's Confidential Tokens and teams such as Nethermind are building privacy rails. ARCANUM works one layer up, with compliance proofs bound to the payment, a per-payment choice of route and an operator-facing product. It reuses the UltraHonk verifier crate, Varial, the Stellar SDK and the SAC.
 
 ## References
 
