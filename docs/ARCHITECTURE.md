@@ -4,7 +4,7 @@ Describes the code as deployed on Stellar Testnet. Last updated December 2026.
 
 ## 1. Overview
 
-ARCANUM is a testnet prototype that gates Stellar payments on zero-knowledge compliance proofs. A payment settles only if two zero-knowledge proofs verify inside a contract: the recipient is not on a sanctions register, and the amount is in range. Proofs are generated in the browser, signed with Varial, and verified with Stellar's BN254 host functions.
+ARCANUM is a testnet prototype that gates Stellar payments on cryptographic compliance proofs. A payment settles only if two cryptographic proofs verify inside a contract: the recipient is not on a sanctions register, and the amount is in range. Proofs are generated in the browser, signed with Varial, and verified with Stellar's BN254 host functions.
 
 Two settlement routes exist, chosen per payment:
 
@@ -39,7 +39,7 @@ flowchart LR
   POOL --> SAC
 ```
 
-Code: circuits in `circuits/`, contracts in `contracts/`, browser prover in `src/lib/zkProver.ts`, Stellar service in `src/services/stellarZkService.ts`, contract IDs in `src/config/contracts.ts`. The dashboard's ZK Explorer screen compares the record saved in the browser with the details that are public on-chain.
+Code: circuits in `circuits/`, contracts in `contracts/`, browser prover in `src/lib/zkProver.ts`, Stellar service in `src/services/stellarZkService.ts`, contract IDs in `src/config/contracts.ts`. The dashboard's Explorer screen compares the record saved in the browser with the details that are public on-chain.
 
 | Contract (Testnet) | ID |
 |---|---|
@@ -76,7 +76,7 @@ sequenceDiagram
 
 The verified route follows the same steps and ends with a native token transfer.
 
-## 4. Zero-knowledge circuits
+## 4. Circuits
 
 | Circuit | Private inputs | Public inputs | Statement |
 |---|---|---|---|
@@ -113,20 +113,21 @@ There is no admin, upgrade path or pause. Changing or adding a circuit means a n
 | Item | Verified route | Shielded route |
 |---|---|---|
 | Sender, recipient, amount | Visible as call arguments and in the token transfer event | Visible as call arguments. No transfer event |
-| Sanctions register | Only its commitment is public | Same |
+| Sanctions register | Only its commitment is sent on-chain | Same |
 | Internal pool balances | Not applicable | Plaintext in contract storage |
 | Deposit and withdraw amounts | Not applicable | Visible |
 
-Stated plainly, the shielded route today removes the token transfer and its event but does not hide sender, recipient or amount from someone reading the transaction. ARCANUM's current value is the compliance layer: a recipient is proven clear of a register that is never published, proofs are bound to the payment they authorize, and the route is chosen per payment. Hiding amounts and counterparties is being built elsewhere in the ecosystem, including Confidential Tokens and Nethermind's Stellar Private Payments.
+Stated plainly, the shielded route today removes the token transfer and its event but does not hide sender, recipient or amount from someone reading the transaction. ARCANUM's current value is the compliance layer: a recipient is proven clear of a register whose entries are not sent on-chain, proofs are bound to the payment they authorize, and the route is chosen per payment. Hiding amounts and counterparties is being built elsewhere in the ecosystem, including Confidential Tokens and Nethermind's Stellar Private Payments.
 
 Known limits:
 
 1. The balance in the amount proof is prover-supplied. Funds stay safe because the token and the pool enforce real balances, but the proof does not guarantee it.
 2. The solvency attestation demonstrates the mechanism. Its inputs are self-reported, and the circuit has no public inputs, so a proof can be reused by another institution.
-3. The sanctions register is a fixed 10-entry list, committed with a Pedersen hash and pinned at deploy. Testnet uses a demo list. The sender holds the full list, so it is hidden from chain observers and not from provers. A production register needs Merkle non-membership.
+3. The sanctions register is a fixed 10-entry list, committed with a Pedersen hash and pinned at deploy. Testnet uses a demo list. The sender holds the full list. Its entries are not sent on-chain, but the demo list is in this repository. A production register needs Merkle non-membership.
 4. The contracts do not extend TTLs, and per-institution attestations sit in instance storage. Both are archival risks on a live network.
 5. There is no upgrade or pause path.
 6. Selective disclosure is interface only today.
+7. Proofs are generated without Barretenberg's zero-knowledge mode, and the current verifier does not support it. A proof shows a statement is true but may leak information about its private inputs. Moving to zero-knowledge mode is planned.
 
 Resolved from the August 2026 independent review: proofs are bound to the payment, the sanctions commitment is pinned on-chain, attestations are keyed per institution, and the toolchain script and toy circuit test were fixed.
 

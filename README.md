@@ -1,6 +1,6 @@
 # ARCANUM: Compliance Proofs for Payments on Stellar
 
-A testnet prototype that settles a Stellar payment only after zero-knowledge proofs verify inside a Soroban contract.
+A testnet prototype that settles a Stellar payment only after cryptographic proofs verify inside a Soroban contract.
 
 ## The Problem
 
@@ -30,11 +30,11 @@ To test the full flow:
 1. Install Varial and switch it to Testnet
 2. Fund your testnet wallet at https://lab.stellar.org/account/fund
 3. Connect your wallet in ARCANUM
-4. Send a payment — watch the ZK proof stages complete, sign with Varial, confirm the real txHash on Stellar testnet
+4. Send a payment — watch the proof stages complete, sign with Varial, confirm the real txHash on Stellar testnet
 
-## What ZK Is Actually Doing
+## What the Proofs Show
 
-ZK is load-bearing in this project, not a label in the README. Here is exactly what each circuit proves:
+The proofs decide whether a payment settles. Here is exactly what each circuit proves. A "private input" is one that is not sent on-chain. The proofs are not zero-knowledge yet, so they may leak information about these inputs. See [Known Limitations](#known-limitations).
 
 ### Circuit 1 — Compliance / Sanctions Check
 
@@ -48,8 +48,8 @@ ZK is load-bearing in this project, not a label in the README. Here is exactly w
   list is a private input, so without this a sender could delete themselves from
   it and still produce a valid proof. Check the pinned value yourself with
   `sanctions_root()` on either contract.
-* **What stays hidden**: the register's contents never travel with a payment —
-  only its commitment does. The recipient hash is public so the contract can bind
+* **What goes on-chain**: the register's commitment, not its entries. The proof may
+  still leak information about the entries. The recipient hash is public so the contract can bind
   the proof to the payment it authorizes; the recipient address is already a
   public argument of the call, so this discloses nothing further.
 * **Honest scope**: this anchors a fixed-size 10-entry register, which suits a
@@ -64,8 +64,9 @@ ZK is load-bearing in this project, not a label in the README. Here is exactly w
 * **Private inputs**: wallet balance
 * **Public inputs**: payment amount, minimum valid amount (1)
 * **Proves**: amount > 0 AND amount ≤ wallet balance
-* **What stays hidden**: the balance used in the proof. The amount is public, because the
-  contract has to match it to the payment
+* **What goes on-chain**: the amount is public, because the contract has to match it to
+  the payment. The balance used in the proof is not sent, but the proof may still leak
+  information about it
 * **Honest scope**: the prover supplies the balance, so the proof does not show it is the
   real one. The token contract and the pool enforce real balances at settlement
 
@@ -77,8 +78,8 @@ Both proofs are generated client-side in the browser using Noir + Barretenberg (
 | :--- | :--- |
 | Blockchain | Stellar (Testnet) |
 | Smart contracts | Soroban (Rust) |
-| ZK language | Noir (beta.9) |
-| ZK proof engine | Barretenberg (bb 0.87.0, keccak transcripts) |
+| Circuit language | Noir (beta.9) |
+| Proof engine | Barretenberg (bb 0.87.0, keccak transcripts) |
 | Browser proof generation | bb.js (loaded at runtime from public/bb/) |
 | Frontend | Next.js 15 (App Router), TypeScript |
 | Wallet | Varial (via @stellar/varial-sdk) |
@@ -134,7 +135,7 @@ Withdraw:  arcanum_pool ──(visible)──▶ wallet   (debits internal balan
 
 | Contract | Address |
 | :--- | :--- |
-| ZK Payment Verifier | CDP2H73CQD22XK4JC5A32TDBDFKWA3UFADQMRZBCWKIWZQ35IM2B3PGA |
+| Payment Verifier | CDP2H73CQD22XK4JC5A32TDBDFKWA3UFADQMRZBCWKIWZQ35IM2B3PGA |
 | Solvency Attestation | CDP2H73CQD22XK4JC5A32TDBDFKWA3UFADQMRZBCWKIWZQ35IM2B3PGA |
 | Shielded Pool (`arcanum_pool`) | CD7NWAQOZNI3PG22AMXDMDK3LFCNWSJBBH46NDMTLJNV7B4FPXAGIKQQ |
 
@@ -172,7 +173,7 @@ ARCANUM/
 │   ├── compliance_circuit/     # Sanctions check circuit
 │   ├── amount_circuit/         # Range proof circuit
 │   ├── solvency_circuit/       # Assets > liabilities circuit
-│   └── payroll_circuit/        # Private payroll circuit (Phase 5b)
+│   └── payroll_circuit/        # Payroll test circuit (no contract uses it)
 ├── contracts/
 │   ├── arcanum_verifier/       # Verifier Soroban contract (Rust)
 │   └── arcanum_pool/           # Shielded pool Soroban contract (Phase 5)
@@ -278,15 +279,15 @@ $BB prove --scheme ultra_honk --oracle_hash keccak \
 The `--oracle_hash keccak` flag is mandatory — without it the proof uses a poseidon
 transcript and the Soroban verifier rejects it. Full details in `circuits/README.md`.
 
-## What's Real vs What's Simulated
+## What's Real vs What's Not Built
 
 We're being honest about this as the hackathon brief requests.
 
 | Feature | Status | Notes |
 | :--- | :--- | :--- |
 | Wallet connect (Varial) | ✅ Real | Live Varial integration |
-| ZK compliance proof | ✅ Real | Real Noir circuit, real proof bytes |
-| ZK amount range proof | ✅ Real | Real Noir circuit, real proof bytes |
+| Compliance proof | ✅ Real | Real Noir circuit, real proof bytes |
+| Amount range proof | ✅ Real | Real Noir circuit, real proof bytes |
 | On-chain proof verification | ✅ Real | Soroban contract on Stellar testnet |
 | Varial signing | ✅ Real | Tested end-to-end, real txHash |
 | Stellar transaction | ✅ Real | Funds move on testnet |
@@ -296,10 +297,10 @@ We're being honest about this as the hackathon brief requests.
 | Transfer amount hiding | ❌ Not built | Amounts are public on both routes. |
 | KYC checks | ❌ Not built | No circuit covers KYC data. |
 | OFAC screening | ❌ Not built | The register is a 10-entry demo list. |
-| Selective disclosure keys | 🔵 Simulated | UI only. No encryption, keys or revocation |
-| Private recurring payments | 🔵 Simulated | UI built, circuit not yet implemented |
-| Private payroll | 🔵 Circuit Ready | Real Noir circuit — `nargo test` 3/3, UltraHonk proof verifies (14,592 B). On-chain integration coming. |
-| Confidential escrow | 🔵 Simulated | UI built, circuit not yet implemented |
+| Selective disclosure keys | ❌ Not built | The screen is a mock-up. No encryption, keys or revocation |
+| Recurring payments | ❌ Not built | A concept card in the app only |
+| Payroll | 🔵 Circuit only | Real Noir circuit — `nargo test` 3/3, UltraHonk proof verifies (14,592 B). No contract uses it. |
+| Escrow | ❌ Not built | A concept card in the app only |
 | Solvency attestation | 🟡 Demo only | Live on testnet, but inputs are self-reported and the proof is not tied to an institution, so one institution can reuse another's proof. |
 | Payment history persistence | ✅ Real | Saved per wallet in this browser (localStorage) |
 
@@ -311,6 +312,13 @@ Sender, recipient and amount are public arguments of `verify_payment` and
 `i128` values in contract storage. `get_shielded_balance` asks for the owner's authorization,
 but that does not stop anyone reading the storage entry directly. The pool route removes the
 token transfer event and nothing more.
+
+### Proofs are not zero-knowledge yet
+Proofs are generated without Barretenberg's zero-knowledge mode, and the current verifier does not support it. A proof shows a statement is true but may leak information about its private inputs. Moving to zero-knowledge mode is planned.
+
+### Pool withdrawals are not screened
+`withdraw` can pay any address the pool balance owner chooses. It needs no compliance proof and
+does not check the address against the register.
 
 ### The sanctions register is a demo
 It holds 10 entries, is pinned at deploy time and cannot be updated without a redeploy.
@@ -330,7 +338,7 @@ Proof generation runs client-side in the browser. On slower devices, the complia
 | Phase | Feature | Status |
 | :--- | :--- | :--- |
 | Phase 5 | Pool transfers with no token transfer event | ✅ Deployed + verified on testnet |
-| Phase 5b | Private payroll circuit | ✅ Circuit ready (`nargo test` 3/3, proof verifies) |
+| Phase 5b | Payroll circuit | 🔵 Circuit only (`nargo test` 3/3, proof verifies). No contract uses it |
 | Phase 5c | Pinned toolchain setup script | ✅ `scripts/setup-toolchain.sh` |
 | Phase 6 | Real selective disclosure with encryption keys | Planned |
 | Phase 8 | Payment history persistence | ✅ Done (localStorage) |
@@ -339,7 +347,7 @@ Proof generation runs client-side in the browser. On slower devices, the complia
 
 Built for the Real-World ZK on Stellar Hackathon
 
-* **Name**: DGrayArea (ZK Circuits + Soroban Contract)
+* **Name**: DGrayArea (Circuits + Soroban Contract)
 * **Name**: Monarch (@0xMonarch) (Product, UI/UX, Frontend Integration)
 
 ## Resources

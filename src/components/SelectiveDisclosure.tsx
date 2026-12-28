@@ -136,7 +136,7 @@ export const SelectiveDisclosure: React.FC<SelectiveDisclosureProps> = ({ viewer
               <input 
                 type="text" 
                 className="form-input" 
-                placeholder="e.g. Deloitte Audit Desk" 
+                placeholder="e.g. Audit desk" 
                 value={newName} 
                 onChange={(e) => setNewName(e.target.value)}
                 style={{ padding: '8px 12px', fontSize: '0.85rem' }}
@@ -149,7 +149,7 @@ export const SelectiveDisclosure: React.FC<SelectiveDisclosureProps> = ({ viewer
               <input 
                 type="text" 
                 className="form-input" 
-                placeholder="e.g. SEC FinHub Division" 
+                placeholder="e.g. Example Auditors Ltd" 
                 value={newOrg} 
                 onChange={(e) => setNewOrg(e.target.value)}
                 style={{ padding: '8px 12px', fontSize: '0.85rem' }}
@@ -242,7 +242,7 @@ export const SelectiveDisclosure: React.FC<SelectiveDisclosureProps> = ({ viewer
                     Role: <strong style={{ color: 'var(--color-text-primary)' }}>{viewer.role}</strong> • Organization: <strong style={{ color: 'var(--color-text-primary)' }}>{viewer.organization}</strong>
                   </span>
                   <span style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)' }}>
-                    Last Decryption Pull: {viewer.lastAccessed === 'Never' ? 'Never' : new Date(viewer.lastAccessed).toLocaleString()}
+                    Last access: {viewer.lastAccessed === 'Never' ? 'Never' : new Date(viewer.lastAccessed).toLocaleString()}
                   </span>
                 </div>
 
@@ -285,7 +285,7 @@ export const SelectiveDisclosure: React.FC<SelectiveDisclosureProps> = ({ viewer
                   }}
                 >
                   <span style={{ fontWeight: 600, color: 'var(--color-text-primary)', display: 'block', marginBottom: '0.5rem' }}>
-                    AUTHORIZED DECRYPTION SCOPE:
+                    EXAMPLE SCOPE:
                   </span>
                   
                   {viewer.accessGranted ? (

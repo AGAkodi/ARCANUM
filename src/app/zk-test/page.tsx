@@ -75,7 +75,7 @@ export default function ZkTestPage() {
 
   return (
     <div style={{ padding: '2rem', fontFamily: 'monospace', color: '#eee', background: '#111', minHeight: '100vh' }}>
-      <h1>ZK circuit browser test</h1>
+      <h1>Circuit browser test</h1>
       <button data-testid="run-all" onClick={runAll} style={{ padding: '8px 16px', margin: '1rem 0' }}>
         Run all circuits
       </button>

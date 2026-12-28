@@ -28,9 +28,9 @@ export const ExplorerComparison: React.FC = () => {
       {/* Title & Selector dropdown */}
       <div className="view-title-block" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem', marginBottom: '2rem' }}>
         <div>
-          <h1 className="view-title">Zero-Knowledge Ledger Explorer</h1>
+          <h1 className="view-title">What the Public Can See</h1>
           <p className="view-desc">
-            Toggle or compare side-by-side the difference between privilege-audited transaction records and raw blockchain ledgers.
+            Compare your own record of a payment with what anyone can read on Stellar.
           </p>
         </div>
 
@@ -77,7 +77,7 @@ export const ExplorerComparison: React.FC = () => {
           onClick={() => setMobileTab('institution')}
         >
           <Eye size={12} />
-          <span>Institution View</span>
+          <span>Your Record</span>
         </button>
         <button
           className={`header-nav-btn ${mobileTab === 'public' ? 'active' : ''}`}
@@ -104,7 +104,7 @@ export const ExplorerComparison: React.FC = () => {
           <div className="explorer-view-header institution" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Eye size={15} style={{ color: 'var(--color-accent)' }} />
-              <span style={{ fontSize: '0.8rem', fontWeight: 700 }}>Institution Audit Ledger</span>
+              <span style={{ fontSize: '0.8rem', fontWeight: 700 }}>Your Record</span>
             </div>
             <span 
               style={{ 
@@ -117,7 +117,7 @@ export const ExplorerComparison: React.FC = () => {
                 border: '1px solid var(--border-color)'
               }}
             >
-              Authenticated — Full Details Visible
+              Stored in this browser
             </span>
           </div>
 
@@ -166,7 +166,7 @@ export const ExplorerComparison: React.FC = () => {
             <div className="explorer-data-row">
               <span className="explorer-data-lbl">Clearing Status</span>
               <span style={{ fontSize: '0.85rem', color: 'var(--color-success)', display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
-                <CheckCircle2 size={13} /> Confirmed (Sanctions Check Passed)
+                <CheckCircle2 size={13} /> Settled (demo register check passed)
               </span>
             </div>
           </div>
@@ -267,10 +267,10 @@ export const ExplorerComparison: React.FC = () => {
             </div>
 
             <div className="explorer-data-row">
-              <span className="explorer-data-lbl">ZK Proof Reference</span>
+              <span className="explorer-data-lbl">Proof Hash</span>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                 <span style={{ fontSize: '0.8rem', color: 'var(--color-success)', display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
-                  <CheckCircle2 size={13} strokeWidth={2.5} /> zk-SNARK proof validated
+                  <CheckCircle2 size={13} strokeWidth={2.5} /> Proof verified by contract
                 </span>
                 <span className="explorer-data-val mono" style={{ fontSize: '0.725rem', color: 'var(--color-text-muted)', background: 'var(--bg-input)', padding: '6px 10px', borderRadius: '4px', border: '1px solid var(--border-color)', marginTop: '4px', wordBreak: 'break-all' }}>
                   {activeTx.zkProofHash}
@@ -283,7 +283,7 @@ export const ExplorerComparison: React.FC = () => {
               <span className="badge-status compliant" style={{ fontSize: '0.7rem' }}>
                 {onChainTx
                   ? `CONFIRMED IN LEDGER #${onChainTx.ledger.toLocaleString()} (LIVE)`
-                  : 'VERIFIED & COMPLIANT'}
+                  : 'SUBMITTED ON TESTNET'}
               </span>
             </div>
           </div>

@@ -14,36 +14,36 @@ interface SupportCard {
   title: string;
   desc: string;
   icon: React.ReactNode;
-  /** Real circuit exists (nargo tests pass) — badge reads "Circuit Ready" in accent. */
+  /** Real circuit exists (nargo tests pass) — badge reads "Circuit Only" in accent. */
   ready?: boolean;
 }
 
 export const SupportingFeatureGrid: React.FC = () => {
   const cards: SupportCard[] = [
     {
-      title: 'Private Payroll',
-      desc: 'Settle a payroll run in one transaction, with a proof that the pool covers the batch and every payee is approved.',
+      title: 'Batch Payroll',
+      desc: 'Prove a payroll run is covered and every payee is approved. A test circuit exists, with no contract behind it.',
       icon: <Users size={18} />,
       ready: true
     },
     {
-      title: 'Private Supplier Payments',
-      desc: 'Hide invoice values and vendor relationships from public view while keeping payments verifiable.',
+      title: 'Supplier Payments',
+      desc: 'Pay supplier invoices with a compliance proof attached to each payment.',
       icon: <Briefcase size={18} />
     },
     {
-      title: 'Confidential Escrow',
-      desc: 'Release funds only when zero-knowledge conditions are met, without exposing contract terms.',
+      title: 'Escrow',
+      desc: 'Release funds only when the agreed conditions are met.',
       icon: <HelpCircle size={18} />
     },
     {
-      title: 'Recurring Private Payments',
+      title: 'Recurring Payments',
       desc: 'Automate recurring transfers under an on-chain mandate with a per-period cap enforced by the contract.',
       icon: <RefreshCw size={18} />
     },
     {
       title: 'Multi-Signature Approval Proof',
-      desc: 'Prove required internal approvals were obtained without revealing who approved or workflow details.',
+      desc: 'Prove that the required internal approvals were given before a payment is sent.',
       icon: <UserCheck size={18} />
     },
     {
@@ -58,10 +58,10 @@ export const SupportingFeatureGrid: React.FC = () => {
       
       <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
         <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--color-text-primary)', marginBottom: '0.5rem' }}>
-          Also in ΛRCΛNUM
+          Ideas We Have Explored
         </h2>
         <p style={{ fontSize: '0.9rem', color: 'var(--color-text-secondary)', maxWidth: '540px', margin: '0 auto' }}>
-          An institutional-grade platform designed to support full compliance across all treasury transactions.
+          None of these are built. Payroll has a test circuit only.
         </p>
       </div>
 
@@ -90,7 +90,7 @@ export const SupportingFeatureGrid: React.FC = () => {
               overflow: 'hidden'
             }}
           >
-            {/* Status badge: accent "Circuit Ready" for cards with a real circuit, muted "Simulated" otherwise */}
+            {/* Status badge: accent "Circuit Only" for cards with a real circuit, muted "Not Built" otherwise */}
             <span
               style={{
                 position: 'absolute',
@@ -106,7 +106,7 @@ export const SupportingFeatureGrid: React.FC = () => {
                 letterSpacing: '0.05em'
               }}
             >
-              {c.ready ? 'CIRCUIT READY' : 'SIMULATED'}
+              {c.ready ? 'CIRCUIT ONLY' : 'NOT BUILT'}
             </span>
 
             {/* Icon Wrapper */}

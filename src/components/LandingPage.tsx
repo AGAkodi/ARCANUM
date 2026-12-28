@@ -35,14 +35,14 @@ export const LandingPage: React.FC = () => {
       id: 'confidential_payments',
       name: 'Compliance-Gated Payments',
       subtext: 'Checked before it settles',
-      body: 'Every payment your institution makes is visible to anyone monitoring your wallet address on a public blockchain. ΛRCΛNUM adds compliance you can prove. Before a payment settles, zero-knowledge proofs show the recipient is clear of a sanctions register and the amount is in range, and a Soroban contract verifies them on-chain. The register itself is never published, only a commitment to it. Sender, recipient and amount are still public on Stellar today.',
+      body: 'Every payment your institution makes is visible to anyone monitoring your wallet address on a public blockchain. ΛRCΛNUM adds compliance you can prove. Before a payment settles, cryptographic proofs show the recipient is clear of a demo sanctions register and the amount is in range, and a Soroban contract verifies them on-chain. Only a commitment to the register is stored on-chain. Sender, recipient and amount are still public on Stellar today.',
       visualType: 'payments' as const
     },
     {
       id: 'zk_compliance',
-      name: 'Zero Knowledge Compliance',
+      name: 'Compliance Proofs',
       subtext: 'A proof tied to every payment',
-      body: "Before a payment settles, a zero-knowledge proof shows the recipient is not on a register whose commitment is pinned in the contract. The proof is bound to that recipient, so it cannot be reused for someone else. On testnet the register is a 10-entry demo list. KYC checks and OFAC data are not connected yet.",
+      body: "Before a payment settles, a cryptographic proof shows the recipient is not on a register whose commitment is pinned in the contract. The proof is bound to that recipient, so it cannot be reused for someone else. On testnet the register is a 10-entry demo list. KYC checks and OFAC data are not connected yet.",
       visualType: 'compliance' as const
     },
     {
@@ -54,9 +54,9 @@ export const LandingPage: React.FC = () => {
     },
     {
       id: 'provable_solvency',
-      name: 'Provable Solvency',
-      subtext: 'Prove your position without revealing it',
-      body: "Attest solvency on-chain without publishing your balances. A zero-knowledge proof that assets exceed liabilities is verified by a Soroban contract and timestamped under your address. On testnet the inputs are self-reported, so this demonstrates the attestation flow.",
+      name: 'Solvency Attestation (demo)',
+      subtext: 'A test of on-chain attestations',
+      body: "A Soroban contract verifies a proof that assets exceed liabilities and timestamps it under your address. The demo uses your wallet balance as assets and zero as liabilities, so it shows how attestation works. It is not evidence of solvency.",
       visualType: 'solvency' as const
     }
   ];
@@ -103,13 +103,13 @@ export const LandingPage: React.FC = () => {
           <div className="landing-hero-text">
             <div className="landing-badge">
               <span className="landing-badge-dot"></span>
-              ZK-STELLAR PLATFORM
+              STELLAR TESTNET PROTOTYPE
             </div>
             <h1 className="landing-title">
               Compliance Proofs for Payments on Stellar
             </h1>
             <p className="landing-subtitle">
-              Settle a payment only after a zero-knowledge proof shows the recipient was checked. Running on Stellar Testnet.
+              Settle a payment only after a cryptographic proof shows the recipient was checked. Running on Stellar Testnet.
             </p>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '2rem' }}>

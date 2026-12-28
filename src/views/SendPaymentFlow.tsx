@@ -99,7 +99,7 @@ export const SendPaymentFlow: React.FC = () => {
                 onChange={(e) => setRecipient(e.target.value)}
               />
               <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginTop: '4px', display: 'block' }}>
-                Full G-address format. This will be completely redacted from the public ledger record.
+                Full G-address format. The recipient and amount will be public on Stellar.
               </span>
             </div>
 
@@ -174,7 +174,7 @@ export const SendPaymentFlow: React.FC = () => {
 
             <div className="form-actions-flex">
               <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-                Powered by zk-SNARK & Stellar Soroban Contracts
+                Noir proofs verified by Soroban contracts
               </span>
               <button
                 type="submit"
@@ -214,13 +214,13 @@ export const SendPaymentFlow: React.FC = () => {
               </div>
               <h2 className="result-title">Payment Confirmed</h2>
               <p className="result-desc">
-                {generatedTx.viaShieldedPool ? 'ZK proofs verified on-chain. This route moves value inside the pool with no token transfer. Call arguments are still visible.' : 'ZK proofs verified on-chain. On this route the recipient and amount are published as call arguments.'}
+                {generatedTx.viaShieldedPool ? 'Proofs verified on-chain. This route moves value inside the pool with no token transfer. Call arguments are still visible.' : 'Proofs verified on-chain. On this route the recipient and amount are published as call arguments.'}
               </p>
 
               <div className="result-details-card">
                 <div className="result-detail-row">
                   <span className="result-detail-lbl">Ledger Status</span>
-                  <span className="result-detail-val" style={{ color: 'var(--color-success)' }}>PROVEN & COMPLIANT</span>
+                  <span className="result-detail-val" style={{ color: 'var(--color-success)' }}>SETTLED, PROOFS VERIFIED</span>
                 </div>
                 <div className="result-detail-row">
                   <span className="result-detail-lbl">Settlement Route</span>
@@ -274,7 +274,7 @@ export const SendPaymentFlow: React.FC = () => {
                 >
                   <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <HelpCircle size={14} />
-                    What was cryptographically proven?
+                    What was proven?
                   </span>
                   {explainerOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                 </button>

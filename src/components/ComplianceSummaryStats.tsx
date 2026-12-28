@@ -46,7 +46,7 @@ export const ComplianceSummaryStats: React.FC<ComplianceSummaryStatsProps> = ({ 
           {complianceRate}
         </div>
         <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-          On-chain checks passing policy check assertions.
+          Share of the records below that passed.
         </p>
       </div>
 
@@ -75,7 +75,7 @@ export const ComplianceSummaryStats: React.FC<ComplianceSummaryStatsProps> = ({ 
           {policyViolations}
         </div>
         <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-          Compliance failures caught off-chain.
+          Failed records below.
         </p>
       </div>
     </div>

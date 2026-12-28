@@ -298,9 +298,9 @@ export const TreasuryOverview: React.FC = () => {
   return (
     <div className="animate-fade-in">
       <div className="view-title-block">
-        <h1 className="view-title">Treasury & Advanced Modules</h1>
+        <h1 className="view-title">Treasury</h1>
         <p className="view-desc">
-          Monitor your corporate liquidity levels and configure private settlement pipelines. Treasury solvency remains provable without revealing absolute holdings.
+          Your testnet balance, a solvency attestation demo, and pool controls. Balances are public on Stellar.
         </p>
       </div>
 
@@ -310,7 +310,7 @@ export const TreasuryOverview: React.FC = () => {
         <div className="card-premium accented treasury-solvency-card">
           <div>
             <div className="card-header-flex">
-              <span className="card-label">Corporate Solvency Verification</span>
+              <span className="card-label">Solvency Attestation Demo</span>
               {solvencyAttestation === undefined ? null : solvencyAttestation === null ? (
                 <VerifiedBadge type="pending" text="Awaiting Attestation" glow={false} />
               ) : (
@@ -471,22 +471,22 @@ export const TreasuryOverview: React.FC = () => {
       {/* Advanced Modules Section with Coming Soon Shells */}
       <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.5rem', letterSpacing: '-0.01em', display: 'flex', alignItems: 'center', gap: '8px' }}>
         <Cpu size={20} style={{ color: 'var(--color-accent)' }} />
-        Programmable Private Modules
+        Concepts (Not Built)
       </h2>
       <p style={{ fontSize: '0.875rem', color: 'var(--color-text-secondary)', marginBottom: '2rem' }}>
-        Configure advanced smart contract workflows verified with zero-knowledge assertions.
+        None of these modules work today, and the details shown are placeholders.
       </p>
 
       <div className="coming-soon-grid">
         
-        {/* Module 1: Private Recurring Payments */}
+        {/* Module 1: Recurring Payments */}
         <div className="coming-soon-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <Calendar size={18} style={{ color: 'var(--color-text-secondary)' }} />
             <ComingSoonBadge />
           </div>
           <div>
-            <h3 className="coming-soon-title">Private Recurring Transfers</h3>
+            <h3 className="coming-soon-title">Recurring Transfers</h3>
             <p className="coming-soon-desc">Automate recurring institutional payments under an on-chain per-period cap.</p>
           </div>
           <div className="coming-soon-skeleton-input">
@@ -494,34 +494,34 @@ export const TreasuryOverview: React.FC = () => {
           </div>
         </div>
 
-        {/* Module 2: Private Cross-Border Payroll — real circuit, integration pending */}
+        {/* Module 2: Payroll — test circuit only, no contract */}
         <div className="coming-soon-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <Users size={18} style={{ color: 'var(--color-text-secondary)' }} />
-            <ComingSoonBadge label="Circuit Ready" />
+            <ComingSoonBadge label="Circuit only" />
           </div>
           <div>
-            <h3 className="coming-soon-title">Private Batch Payroll</h3>
-            <p className="coming-soon-desc">Disburse worker salaries in bulk without revealing compensation sizes. Proves the pool covers the run and every recipient is approved — salaries and identities stay private.</p>
+            <h3 className="coming-soon-title">Batch Payroll</h3>
+            <p className="coming-soon-desc">Prove a payroll run is covered and every recipient is approved. A test circuit exists, but no contract uses it.</p>
           </div>
           <div className="coming-soon-skeleton-input">
-            <span>ZK circuit: nargo test 3/3 • UltraHonk proof verified (14,592 B)</span>
+            <span>Circuit: nargo test 3/3 • UltraHonk proof verified (14,592 B)</span>
           </div>
         </div>
 
-        {/* Module 3: Private Supplier Payments */}
+        {/* Module 3: Supplier Invoicing */}
         <div className="coming-soon-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <FileSpreadsheet size={18} style={{ color: 'var(--color-text-secondary)' }} />
             <ComingSoonBadge />
           </div>
           <div>
-            <h3 className="coming-soon-title">Confidential Invoicing</h3>
-            <p className="coming-soon-desc">Settle supplier accounts while redacting balance sheets from competitors.</p>
+            <h3 className="coming-soon-title">Supplier Invoicing</h3>
+            <p className="coming-soon-desc">Settle supplier invoices with a compliance proof attached to each payment.</p>
           </div>
         </div>
 
-        {/* Module 4: Confidential Escrow */}
+        {/* Module 4: Escrow */}
         <div className="coming-soon-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <Layers size={18} style={{ color: 'var(--color-text-secondary)' }} />
@@ -529,7 +529,7 @@ export const TreasuryOverview: React.FC = () => {
           </div>
           <div>
             <h3 className="coming-soon-title">Condition-Based Escrow</h3>
-            <p className="coming-soon-desc">Lock and release institutional assets automatically based on private oracle logic.</p>
+            <p className="coming-soon-desc">Lock assets and release them when an agreed condition is met.</p>
           </div>
           <div className="coming-soon-skeleton-input">
             <span>Condition: Ship confirmation • Held by: escrow contract</span>
@@ -544,11 +544,11 @@ export const TreasuryOverview: React.FC = () => {
           </div>
           <div>
             <h3 className="coming-soon-title">Multi-Sig Approval Queue</h3>
-            <p className="coming-soon-desc">Sign private transactions in distributed groups, yielding a single public proof.</p>
+            <p className="coming-soon-desc">Collect the required signatures on a payment before it is sent.</p>
           </div>
         </div>
 
-        {/* Module 6: Private Tokenized Asset Settlement */}
+        {/* Module 6: Tokenized Asset Settlement */}
         <div className="coming-soon-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <Briefcase size={18} style={{ color: 'var(--color-text-secondary)' }} />
@@ -556,7 +556,7 @@ export const TreasuryOverview: React.FC = () => {
           </div>
           <div>
             <h3 className="coming-soon-title">Tokenized Asset Settlement</h3>
-            <p className="coming-soon-desc">Trade tokenized institutional assets, certificates, and bonds privately.</p>
+            <p className="coming-soon-desc">Trade tokenized assets, certificates and bonds.</p>
           </div>
         </div>
 

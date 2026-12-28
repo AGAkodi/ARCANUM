@@ -1,7 +1,7 @@
 export interface ComplianceProof {
   id: string;
   timestamp: string;
-  proofType: 'Sanctions Check' | 'KYC Verification' | 'AML Flow Review' | 'Assets & Liabilities Matching' | 'KYC' | 'Sanctions' | 'KYC + Sanctions';
+  proofType: 'Sanctions Check' | 'AML Flow Review' | 'Assets & Liabilities Matching' | 'Sanctions';
   associatedEntity: string;
   status: 'Passed' | 'Pending' | 'Failed';
   verificationHash: string;

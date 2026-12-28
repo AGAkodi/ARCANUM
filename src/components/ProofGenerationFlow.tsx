@@ -46,7 +46,7 @@ export const ProofGenerationFlow: React.FC<ProofGenerationFlowProps> = ({
     {
       id: 1,
       label: 'Generating Amount Proof',
-      subtext: 'Proving the amount is above zero and within the wallet balance',
+      subtext: 'Proving the amount is above zero and within the stated balance',
       activeMessage: 'Building the range proof...',
       successMessage: 'Range proof generated.'
     },
@@ -196,10 +196,10 @@ export const ProofGenerationFlow: React.FC<ProofGenerationFlowProps> = ({
         <Cpu size={22} className="logo-icon" />
         <div>
           <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--color-text-primary)' }}>
-            Cryptographic ZK Proof Engine
+            Proof Generation
           </h3>
           <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-            Compiling and validating client transaction credentials locally...
+            Proofs are built in your browser, then checked by the contract.
           </p>
         </div>
       </div>

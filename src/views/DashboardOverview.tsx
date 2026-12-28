@@ -68,24 +68,24 @@ export const DashboardOverview: React.FC = () => {
             {totalCount} <span className="card-val-sub">transfers</span>
           </div>
           <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-            Every payment carries zero-knowledge proofs verified on Stellar. Addresses and call arguments remain visible on-chain today.
+            Every payment carries cryptographic proofs verified on Stellar. Addresses and call arguments remain visible on-chain today.
           </p>
         </div>
 
         <div className="card-premium">
           <div className="card-header-flex">
-            <span className="card-label">Compliance Status</span>
-            <VerifiedBadge type="verified" text="Active" />
+            <span className="card-label">Sanctions Screening</span>
+            <VerifiedBadge type="verified" text="Demo data" />
           </div>
           {payments.length > 0 ? (
             <div className="card-val" style={{ color: 'var(--color-success)', textShadow: '0 0 10px rgba(0,230,118,0.2)' }}>
-              Compliant
+              Passed
             </div>
           ) : (
             <div className="card-val">No checks yet</div>
           )}
           <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-            Checked against the demo sanctions register.
+            Recipients are checked against a demo register, not the OFAC list.
           </p>
         </div>
 
@@ -109,7 +109,7 @@ export const DashboardOverview: React.FC = () => {
         <div style={{ flex: 1, minWidth: '300px' }}>
           <h2 style={{ fontSize: '1.15rem', fontWeight: 600, marginBottom: '0.5rem' }}>Send a Payment</h2>
           <p style={{ fontSize: '0.875rem', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
-            Submit a secure payment on Stellar. The transaction amount and recipient identity will be completely redacted from public ledgers, while remaining verified and audit-compliant.
+            The contract checks a screening proof before funds move. The recipient and amount will be public on Stellar.
           </p>
         </div>
         <button 
@@ -133,7 +133,7 @@ export const DashboardOverview: React.FC = () => {
                 <th>ID & Time</th>
                 <th>Transfer Type</th>
                 <th>Counterparty</th>
-                <th>Amount (Redacted)</th>
+                <th>Amount</th>
                 <th>Compliance Proof</th>
                 <th>Explorer Comparison</th>
               </tr>
@@ -180,14 +180,14 @@ export const DashboardOverview: React.FC = () => {
                     <RedactedValue 
                       value={`${tx.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })} ${tx.currency}`}
                       type="dotted"
-                      badgeText="Verified"
+                      badgeText="Masked on screen"
                       allowReveal={tx.complianceStatus === 'Compliant'}
                     />
                   </td>
                   <td>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <span className={`badge-status ${tx.complianceStatus.toLowerCase()}`}>
-                        {tx.complianceStatus === 'Compliant' ? 'Compliant' : tx.complianceStatus === 'Pending' ? 'Pending' : 'Failed'}
+                        {tx.complianceStatus === 'Compliant' ? 'Passed' : tx.complianceStatus === 'Pending' ? 'Pending' : 'Failed'}
                       </span>
                       {isRealTxHash(tx.stellarTxHash) && (
                         <a

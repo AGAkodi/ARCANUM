@@ -111,7 +111,7 @@ export const ProofDetailModal: React.FC<ProofDetailModalProps> = ({ proof, isOpe
               fontFamily: 'var(--font-headline)'
             }}
           >
-            ZK Verification Credential
+            Screening Record
           </h2>
         </div>
 
@@ -171,7 +171,7 @@ export const ProofDetailModal: React.FC<ProofDetailModalProps> = ({ proof, isOpe
           {/* Proof Hash */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.375rem' }}>
             <span style={{ fontSize: '0.65rem', fontWeight: 600, color: 'var(--color-text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              ZK zk-SNARK Proof Hash
+              Proof Hash
             </span>
             <div
               style={{

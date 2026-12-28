@@ -7,14 +7,12 @@ import { CONTRACTS, explorerContractUrl, isPoolDeployed } from '../config/contra
 const short = (id: string) => `${id.slice(0, 6)}…${id.slice(-4)}`;
 
 /**
- * Public trust strip: surfaces that ARCANUM is really deployed and that the
- * privacy property was verified on-chain — with live links to the contracts on
- * stellar.expert. Reads addresses from CONTRACTS, so it stays correct across
+ * Links to the deployed contracts on stellar.expert. Reads addresses from CONTRACTS, so it stays correct across
  * network switches (and hides the pool chip until the pool is deployed).
  */
 export const LiveOnChainStrip: React.FC = () => {
   const chips = [
-    { label: 'ZK Verifier', id: CONTRACTS.verifier },
+    { label: 'Verifier', id: CONTRACTS.verifier },
     ...(isPoolDeployed() ? [{ label: 'Shielded Pool', id: CONTRACTS.pool }] : []),
   ].filter((c) => c.id);
 
@@ -58,7 +56,7 @@ export const LiveOnChainStrip: React.FC = () => {
             LIVE ON {networkLabel.toUpperCase()}
           </div>
           <div style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)', lineHeight: 1.45, marginTop: '2px' }}>
-            Transfers verified on-chain with zero-knowledge proofs. Shielded transfers skip the token transfer, and call arguments stay visible.
+            Screening proofs are verified on-chain before a payment settles. Sender, recipient and amount are public.
           </div>
           <div style={{ fontSize: '0.72rem', color: 'var(--color-text-muted)', marginTop: '4px', letterSpacing: '0.02em' }}>
             cargo&nbsp;test&nbsp;17/17 · nargo&nbsp;test&nbsp;15/15 · UltraHonk proofs verified

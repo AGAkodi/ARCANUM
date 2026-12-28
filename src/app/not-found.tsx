@@ -38,7 +38,7 @@ export default function NotFound() {
         marginBottom: '2rem',
         lineHeight: 1.6
       }}>
-        The requested module or private transaction pipeline does not exist or has been archived.
+        The page you asked for does not exist or has moved.
       </p>
       <Link href="/" className="btn-primary" style={{ textDecoration: 'none' }}>
         Return to Dashboard

@@ -25,12 +25,10 @@ export const ComplianceFailureResult: React.FC<ComplianceFailureResultProps> = (
     switch (code) {
       case 'sanctioned':
         return 'Recipient address matched the demo sanctions register.';
-      case 'kyc_incomplete':
-        return 'Recipient onboarding credentials are incomplete or corporate KYC is expired.';
       case 'limit_exceeded':
         return 'Transfer amount exceeds single-transaction compliance limits (Range Proof failed).';
       default:
-        return 'Transaction blocked by a compliance rule.';
+        return 'The payment did not complete. Proof generation, signing or on-chain verification failed.';
     }
   };
 
@@ -149,7 +147,7 @@ export const ComplianceFailureResult: React.FC<ComplianceFailureResultProps> = (
       >
         <Lock size={14} style={{ color: 'var(--color-error)', flexShrink: 0, marginTop: '2px' }} />
         <span>
-          Compliance checks are processed locally before ZK proofs compile. If a sanctions screening fails, the proof builder immediately aborts execution, ensuring blocked keys are never validated on-chain.
+          Screening runs in your browser. If the recipient is on the register, no valid proof can be built, and the contract rejects payments without one.
         </span>
       </div>
 

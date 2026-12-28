@@ -31,19 +31,12 @@ export const ComplianceProofLog: React.FC<ComplianceProofLogProps> = ({ proofs }
   // Color mappings for proof type badges
   const getProofTypeStyle = (type: string) => {
     switch (type) {
-      case 'KYC':
-        return {
-          backgroundColor: 'rgba(33, 150, 243, 0.08)',
-          color: '#2196f3',
-          border: '1px solid rgba(33, 150, 243, 0.2)'
-        };
       case 'Sanctions':
         return {
           backgroundColor: 'rgba(244, 67, 54, 0.08)',
           color: '#f44336',
           border: '1px solid rgba(244, 67, 54, 0.2)'
         };
-      case 'KYC + Sanctions':
       default:
         return {
           backgroundColor: 'rgba(243, 183, 36, 0.08)',

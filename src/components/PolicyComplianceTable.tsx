@@ -14,7 +14,7 @@ export const PolicyComplianceTable: React.FC<PolicyComplianceTableProps> = ({ pa
       <div className="table-header-bar">
         <h3 className="table-title">Transaction Policy Compliance</h3>
         <span style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)' }}>
-          Active institutional rules checked pre-flight
+          Not built. No code checks these rules today.
         </span>
       </div>
 
@@ -93,7 +93,7 @@ export const PolicyComplianceTable: React.FC<PolicyComplianceTableProps> = ({ pa
                         letterSpacing: '0.05em'
                       }}
                     >
-                      {!isChecked ? 'Not Checked' : isOverallCompliant ? 'Compliant' : 'Review Required'}
+                      {!isChecked ? 'Not Checked' : isOverallCompliant ? 'Passed' : 'Review Required'}
                     </span>
                   </td>
                 </tr>

@@ -25,23 +25,22 @@ export const FeatureBreakdown: React.FC<FeatureBreakdownProps> = ({ features }) 
         return (
           <div className="card-premium accented" style={{ width: '100%', maxWidth: '400px', margin: '0 auto', padding: '1.5rem', transform: 'rotate(2deg)', boxShadow: '0 15px 30px rgba(0,0,0,0.5)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-color)', paddingBottom: '0.75rem', marginBottom: '1rem' }}>
-              <span style={{ fontSize: '0.65rem', color: 'var(--color-text-secondary)', letterSpacing: '0.05em' }}>LEDGER TRANSACTION</span>
-              <VerifiedBadge type="shielded" text="Verified" glow={true} />
+              <span style={{ fontSize: '0.65rem', color: 'var(--color-text-secondary)', letterSpacing: '0.05em' }}>EXAMPLE PAYMENT</span>
+              <VerifiedBadge type="shielded" text="Example" glow={true} />
             </div>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <div>
                 <span style={{ fontSize: '0.65rem', color: 'var(--color-text-muted)' }}>DESTINATION</span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-                  <span className="redacted-dot-bar" style={{ width: '100px' }} />
-                  <span style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', fontFamily: 'var(--font-mono)' }}>GB...4ZK9</span>
+                  <span style={{ fontSize: '0.9rem' }}>Public on Stellar</span>
                 </div>
               </div>
               
               <div>
                 <span style={{ fontSize: '0.65rem', color: 'var(--color-text-muted)' }}>AMOUNT</span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px' }}>
-                  <span className="redacted-blur" style={{ filter: 'blur(4px)', fontSize: '0.9rem' }}>$245,000.00</span>
+                  <span style={{ fontSize: '0.9rem' }}>Public on Stellar</span>
                   <VerifiedBadge type="verified" text="Proof Verified" glow={false} />
                 </div>
               </div>
@@ -52,7 +51,7 @@ export const FeatureBreakdown: React.FC<FeatureBreakdownProps> = ({ features }) 
       case 'compliance':
         return (
           <div className="card-premium" style={{ width: '100%', maxWidth: '400px', margin: '0 auto', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem', justifyItems: 'center', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-secondary)', letterSpacing: '0.05em', alignSelf: 'flex-start' }}>OFF-CHAIN COMPLIANCE FLOW</span>
+            <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-secondary)', letterSpacing: '0.05em', alignSelf: 'flex-start' }}>SCREENING FLOW</span>
             
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', width: '100%', justifyContent: 'space-between', padding: '8px 0' }}>
               {/* Recipient step */}
@@ -77,12 +76,12 @@ export const FeatureBreakdown: React.FC<FeatureBreakdownProps> = ({ features }) 
               {/* Arrow */}
               <span style={{ color: 'var(--border-color)', fontSize: '0.8rem' }}>→</span>
 
-              {/* ZK Proof */}
+              {/* Proof */}
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
                 <div style={{ width: '36px', height: '36px', borderRadius: '8px', border: '1px solid rgba(243,183,36,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-accent)', backgroundColor: 'rgba(243,183,36,0.06)', animation: 'pulseGlow 2.5s infinite' }}>
                   <Lock size={16} />
                 </div>
-                <span style={{ fontSize: '0.6rem', color: 'var(--color-accent)', fontWeight: 600 }}>ZK PROOF</span>
+                <span style={{ fontSize: '0.6rem', color: 'var(--color-accent)', fontWeight: 600 }}>PROOF</span>
               </div>
 
               {/* Arrow */}
@@ -93,7 +92,7 @@ export const FeatureBreakdown: React.FC<FeatureBreakdownProps> = ({ features }) 
                 <div style={{ width: '36px', height: '36px', borderRadius: '8px', border: '1px solid var(--color-success)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-success)', backgroundColor: 'rgba(0,230,118,0.05)' }}>
                   <CheckCircle2 size={16} />
                 </div>
-                <span style={{ fontSize: '0.6rem', color: 'var(--color-success)', fontWeight: 600 }}>COMPLIANT</span>
+                <span style={{ fontSize: '0.6rem', color: 'var(--color-success)', fontWeight: 600 }}>CHECKED</span>
               </div>
             </div>
           </div>
@@ -103,14 +102,14 @@ export const FeatureBreakdown: React.FC<FeatureBreakdownProps> = ({ features }) 
         return (
           <div className="card-premium" style={{ width: '100%', maxWidth: '400px', margin: '0 auto', padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--color-text-secondary)', letterSpacing: '0.05em' }}>AUDIT VIEW KEY CONTROLS</span>
+              <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--color-text-secondary)', letterSpacing: '0.05em' }}>AUDITOR ACCESS (MOCK-UP)</span>
               <span className="badge-proof" style={{ fontSize: '0.6rem' }}>Compliance Panel</span>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', backgroundColor: 'var(--bg-input)', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
                 <div>
-                  <span style={{ fontSize: '0.75rem', fontWeight: 600, display: 'block' }}>Federal Audits Desk</span>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 600, display: 'block' }}>Example regulator</span>
                   <span style={{ fontSize: '0.6rem', color: 'var(--color-text-muted)' }}>Regulator viewing access</span>
                 </div>
                 <div style={{ width: '32px', height: '18px', backgroundColor: 'var(--color-accent)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', padding: '2px', cursor: 'pointer' }}>
@@ -120,7 +119,7 @@ export const FeatureBreakdown: React.FC<FeatureBreakdownProps> = ({ features }) 
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '8px 12px', backgroundColor: 'var(--bg-input)', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
                 <div>
-                  <span style={{ fontSize: '0.75rem', fontWeight: 600, display: 'block' }}>External Auditor (IRS)</span>
+                  <span style={{ fontSize: '0.75rem', fontWeight: 600, display: 'block' }}>Example external auditor</span>
                   <span style={{ fontSize: '0.6rem', color: 'var(--color-text-muted)' }}>Tax evaluation access</span>
                 </div>
                 <div style={{ width: '32px', height: '18px', backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'flex-start', padding: '2px', cursor: 'pointer', border: '1px solid var(--border-color)' }}>
@@ -135,23 +134,23 @@ export const FeatureBreakdown: React.FC<FeatureBreakdownProps> = ({ features }) 
         return (
           <div className="card-premium accented" style={{ width: '100%', maxWidth: '400px', margin: '0 auto', padding: '1.5rem', transform: 'rotate(-2deg)', boxShadow: '0 15px 30px rgba(0,0,0,0.5)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-secondary)', letterSpacing: '0.05em' }}>SOLVENCY VERIFICATION</span>
-              <VerifiedBadge type="solvency" text="Verified" />
+              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-secondary)', letterSpacing: '0.05em' }}>SOLVENCY EXAMPLE</span>
+              <VerifiedBadge type="solvency" text="Example" />
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.03)', paddingBottom: '4px' }}>
                 <span style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)' }}>Treasury Assets</span>
-                <span style={{ fontSize: '0.75rem', filter: 'blur(3px)', userSelect: 'none' }}>$982,510,000.00</span>
+                <span style={{ fontSize: '0.75rem' }}>Your wallet balance</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.03)', paddingBottom: '4px' }}>
                 <span style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)' }}>System Liabilities</span>
-                <span style={{ fontSize: '0.75rem', filter: 'blur(3px)', userSelect: 'none' }}>$741,200,000.00</span>
+                <span style={{ fontSize: '0.75rem' }}>Zero in this demo</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '4px', fontWeight: 600 }}>
                 <span style={{ fontSize: '0.75rem', color: 'var(--color-accent)' }}>Assets &gt; Liabilities</span>
                 <span style={{ fontSize: '0.75rem', color: 'var(--color-success)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <ShieldCheck size={14} /> PROVEN TRUE
+                  <ShieldCheck size={14} /> PROOF CHECKED
                 </span>
               </div>
             </div>

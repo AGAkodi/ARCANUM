@@ -64,7 +64,7 @@ export const PageFooter: React.FC<PageFooterProps> = ({ onNavClick }) => {
             Send Payment
           </button>
           <button onClick={() => handleNavClick('explorer')} style={{ background: 'transparent', border: 'none', padding: 0, fontSize: '0.825rem', color: 'var(--color-text-secondary)', cursor: 'pointer', textAlign: 'left' }} className="footer-nav-link">
-            ZK Explorer
+            Explorer
           </button>
           <button onClick={() => handleNavClick('compliance')} style={{ background: 'transparent', border: 'none', padding: 0, fontSize: '0.825rem', color: 'var(--color-text-secondary)', cursor: 'pointer', textAlign: 'left' }} className="footer-nav-link">
             Compliance Panel
@@ -89,7 +89,7 @@ export const PageFooter: React.FC<PageFooterProps> = ({ onNavClick }) => {
             Noir Language
           </a>
           <p style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', marginTop: '0.5rem' }}>
-            Zero-knowledge proofs verified on-chain
+            Cryptographic proofs verified on-chain
           </p>
         </div>
       </div>
@@ -112,7 +112,7 @@ export const PageFooter: React.FC<PageFooterProps> = ({ onNavClick }) => {
       >
         <span>© 2025 ΛRCΛNUM. Built for the Real-World ZK on Stellar Hackathon.</span>
         <a 
-          href="https://github.com" 
+          href="https://github.com/AGAkodi/ARCANUM"
           target="_blank" 
           rel="noopener noreferrer" 
           style={{ color: 'var(--color-text-muted)', textDecoration: 'none' }}
