@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useSession } from '../context/SessionContext';
 import { Shield, Eye, CheckCircle2, Lock, ExternalLink } from 'lucide-react';
-import { VerifiedBadge } from '../components/VerifiedBadge';
 import { useHorizonTx, isRealTxHash } from '../lib/useHorizon';
 import { explorerTxUrl } from '../config/contracts';
 
@@ -90,8 +89,8 @@ export const ExplorerComparison: React.FC = () => {
         </button>
       </div>
 
-      <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.8rem' }}>
-        Illustration of the target privacy model. Today the recipient and amount are visible as call arguments on a block explorer.
+      <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.8rem', marginBottom: '1.5rem' }}>
+        Sender, recipient and amount are public today. Records without a transaction link are sample data and were never sent.
       </p>
 
       {/* Main Split-Screen Grid */}
@@ -237,26 +236,26 @@ export const ExplorerComparison: React.FC = () => {
             <div className="explorer-data-row">
               <span className="explorer-data-lbl">Sender Wallet</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span className="redacted-dot-bar" style={{ width: '120px' }} />
-                <VerifiedBadge type="shielded" text="Masked" glow={false} />
+                <span className="explorer-data-val mono" style={{ wordBreak: 'break-all' }}>{walletAddress ?? '—'}</span>
+                <span className="badge-status pending">Public</span>
               </div>
             </div>
 
             <div className="explorer-data-row">
               <span className="explorer-data-lbl">Recipient Destination</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span className="redacted-dot-bar" style={{ width: '120px' }} />
-                <VerifiedBadge type="shielded" text="Masked" glow={false} />
+                <span className="explorer-data-val mono" style={{ wordBreak: 'break-all' }}>{activeTx.counterparty}</span>
+                <span className="badge-status pending">Public</span>
               </div>
             </div>
 
             <div className="explorer-data-row">
               <span className="explorer-data-lbl">Transacted Amount</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span className="redacted-blur" style={{ filter: 'blur(5px)', fontSize: '0.9rem', color: 'var(--color-text-secondary)', userSelect: 'none' }}>
-                  •••••••••• {activeTx.currency}
+                <span className="explorer-data-val">
+                  {activeTx.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })} {activeTx.currency}
                 </span>
-                <VerifiedBadge type="verified" text="Verified" glow={true} />
+                <span className="badge-status pending">Public</span>
               </div>
             </div>
 
@@ -307,7 +306,7 @@ export const ExplorerComparison: React.FC = () => {
       >
         <div style={{ color: 'var(--color-accent)', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
           <Lock size={16} />
-          <span style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>ZK PRIVACY PAYOFF</span>
+          <span style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>WHAT THE CHAIN SHOWS</span>
         </div>
         
         <h2 
@@ -320,11 +319,11 @@ export const ExplorerComparison: React.FC = () => {
             letterSpacing: '-0.01em'
           }}
         >
-          "The chain confirms this payment is valid and compliant — without revealing who sent it, who received it, or how much moved."
+          The chain confirms that the payment&apos;s proofs passed. It also shows who sent it, who received it and how much moved.
         </h2>
         
         <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)', maxWidth: '620px', marginTop: '0.5rem', lineHeight: 1.6 }}>
-          By compiling zero-knowledge proofs locally, your transaction is mathematically guaranteed to have sufficient funds and pass sanctions checks before it ever leaves your machine.
+          The proofs show that the recipient is not on the demo register and that the amount matches the payment. They do not hide either one.
         </p>
       </div>
 

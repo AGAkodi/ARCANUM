@@ -18,7 +18,7 @@ export const SendPaymentFlow: React.FC = () => {
   const [recipient, setRecipient] = useState('');
   const [amount, setAmount] = useState<number | ''>('');
   const [memo, setMemo] = useState('');
-  const [currency, setCurrency] = useState('USDX');
+  const [currency, setCurrency] = useState('XLM');
   const [simulateFailure, setSimulateFailure] = useState(false);
   
   // Collapsible explainer toggle
@@ -125,9 +125,6 @@ export const SendPaymentFlow: React.FC = () => {
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
                 >
-                  <option value="USDX">USDX</option>
-                  <option value="EURX">EURX</option>
-                  <option value="USDC">USDC</option>
                   <option value="XLM">XLM</option>
                 </select>
               </div>
@@ -284,7 +281,7 @@ export const SendPaymentFlow: React.FC = () => {
 
                 {explainerOpen && (
                   <div className="explainer-body animate-fade-in">
-                    We proved to the Stellar smart contract validator that you possess sufficient funds for this transfer and that the recipient address has passed onboarding compliance, without revealing your balance, the target destination, or the payment amount.
+                    The contract checked that the recipient is not on the demo register and that the amount matches the proof.
                   </div>
                 )}
               </div>

@@ -19,7 +19,7 @@ export const RedactedValue: React.FC<RedactedValueProps> = ({
   badgeText = 'Masked',
   isPrivate = true,
   allowReveal = true,
-  tooltipText = 'Zero-Knowledge Proof Verified'
+  tooltipText = 'Hidden on this screen only'
 }) => {
   const [revealed, setRevealed] = useState(false);
 

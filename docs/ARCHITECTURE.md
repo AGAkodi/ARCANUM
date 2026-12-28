@@ -39,7 +39,7 @@ flowchart LR
   POOL --> SAC
 ```
 
-Code: circuits in `circuits/`, contracts in `contracts/`, browser prover in `src/lib/zkProver.ts`, Stellar service in `src/services/stellarZkService.ts`, contract IDs in `src/config/contracts.ts`. The dashboard's ZK Explorer screen illustrates the target privacy model and does not show what a block explorer displays today.
+Code: circuits in `circuits/`, contracts in `contracts/`, browser prover in `src/lib/zkProver.ts`, Stellar service in `src/services/stellarZkService.ts`, contract IDs in `src/config/contracts.ts`. The dashboard's ZK Explorer screen compares the record saved in the browser with the details that are public on-chain.
 
 | Contract (Testnet) | ID |
 |---|---|

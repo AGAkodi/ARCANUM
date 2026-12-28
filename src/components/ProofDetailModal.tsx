@@ -130,18 +130,20 @@ export const ProofDetailModal: React.FC<ProofDetailModalProps> = ({ proof, isOpe
                   gap: '6px',
                   padding: '5px 12px',
                   borderRadius: '6px',
-                  backgroundColor: 'rgba(0, 230, 118, 0.08)',
-                  border: '1px solid rgba(0, 230, 118, 0.2)',
-                  color: 'var(--color-success)',
+                  backgroundColor: showExplorerLink ? 'rgba(0, 230, 118, 0.08)' : 'var(--bg-input)',
+                  border: showExplorerLink ? '1px solid rgba(0, 230, 118, 0.2)' : '1px solid var(--border-color)',
+                  color: showExplorerLink ? 'var(--color-success)' : 'var(--color-text-secondary)',
                   fontSize: '0.75rem',
                   fontWeight: 700,
                   letterSpacing: '0.01em'
                 }}
               >
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-                Verified On-Chain via Soroban Contract
+                {showExplorerLink && (
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                )}
+                {showExplorerLink ? 'Verified on-chain by the Soroban contract' : 'Sample record, not verified on-chain'}
               </span>
             </div>
           </div>

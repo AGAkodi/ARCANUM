@@ -88,9 +88,6 @@ export const PageFooter: React.FC<PageFooterProps> = ({ onNavClick }) => {
           <a href="https://noir-lang.org" target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.825rem', color: 'var(--color-text-secondary)', textDecoration: 'none' }} className="footer-nav-link">
             Noir Language
           </a>
-          <a href="https://dev.risczero.com" target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.825rem', color: 'var(--color-text-secondary)', textDecoration: 'none' }} className="footer-nav-link">
-            RISC Zero VM
-          </a>
           <p style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', marginTop: '0.5rem' }}>
             Zero-knowledge proofs verified on-chain
           </p>

@@ -16,7 +16,6 @@ import {
   Users, 
   FileCheck, 
   FileSpreadsheet, 
-  TrendingUp,
   Cpu,
   Loader2,
   Check,
@@ -316,7 +315,7 @@ export const TreasuryOverview: React.FC = () => {
               {solvencyAttestation === undefined ? null : solvencyAttestation === null ? (
                 <VerifiedBadge type="pending" text="Awaiting Attestation" glow={false} />
               ) : (
-                <VerifiedBadge type="solvency" text="Assets > Liabilities Verified" />
+                <VerifiedBadge type="solvency" text="Demo Proof Attested" />
               )}
             </div>
             <div style={{ margin: '1rem 0' }}>
@@ -337,7 +336,7 @@ export const TreasuryOverview: React.FC = () => {
                   />
                 </span>
                 <span style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)' }}>
-                  {liveBalance ? 'Stellar Testnet · live' : 'USDX Pool'}
+                  {liveBalance ? 'Stellar Testnet · live' : 'XLM on Stellar Testnet'}
                 </span>
               </div>
             </div>
@@ -345,10 +344,9 @@ export const TreasuryOverview: React.FC = () => {
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', borderTop: '1px solid var(--border-color)', paddingTop: '1.25rem', marginTop: '1rem' }}>
             <div>
-              <span style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', display: 'block', textTransform: 'uppercase' }}>Liabilities Proof Claim</span>
+              <span style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', display: 'block', textTransform: 'uppercase' }}>Liabilities Used</span>
               <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--color-text-primary)', display: 'inline-flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}>
-                Verified &lt; Assets
-                <VerifiedBadge type="verified" text="Masked" glow={false} />
+                Zero (fixed in this demo)
               </span>
             </div>
             <div>
@@ -436,8 +434,7 @@ export const TreasuryOverview: React.FC = () => {
               <h3 style={{ fontSize: '1rem', fontWeight: 600, marginTop: '2px', color: 'var(--color-text-primary)' }}>Volume Metrics Only</h3>
             </div>
             <div style={{ color: 'var(--color-success)', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', fontWeight: 600 }}>
-              <TrendingUp size={14} />
-              <span>+18% Vol</span>
+              <span>Sample data</span>
             </div>
           </div>
 
@@ -567,9 +564,6 @@ export const TreasuryOverview: React.FC = () => {
           <div>
             <h3 className="coming-soon-title">Tokenized Asset Settlement</h3>
             <p className="coming-soon-desc">Trade tokenized institutional assets, certificates, and bonds privately.</p>
-          </div>
-          <div className="coming-soon-skeleton-input">
-            <span>Trade Pair: USDX/EURX • Execution: Private</span>
           </div>
         </div>
 
