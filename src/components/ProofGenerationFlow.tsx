@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { ShieldAlert, Cpu, Check, Loader2 } from 'lucide-react';
 import { stellarZkService } from '../services/stellarZkService';
 import { useSession } from '../context/SessionContext';
+import { describeFailure, type PaymentFailure } from '../lib/sendPayment';
 
 interface ProofGenerationFlowProps {
   recipient: string;
@@ -12,7 +13,7 @@ interface ProofGenerationFlowProps {
   memo: string;
   simulateFailure: boolean;
   onSuccess: (tx: any) => void;
-  onFailure: (errorMessage: string) => void;
+  onFailure: (failure: PaymentFailure) => void;
 }
 
 export type StepState = 'pending' | 'active' | 'complete' | 'failed';
@@ -106,15 +107,16 @@ export const ProofGenerationFlow: React.FC<ProofGenerationFlowProps> = ({
         await new Promise((resolve) => setTimeout(resolve, 1200));
         if (!active) return;
         onSuccess(transaction);
-      } catch (err: any) {
+      } catch (err) {
+        const failure = describeFailure(err);
+        if (active) {
+          setStepStates((prev) => prev.map((s) => (s === 'active' ? 'failed' : s)));
+          setConsoleLog('Error: ' + failure.message);
+        }
         // Wait briefly so the user sees the fail state before transitioning to the error screen
         await new Promise((resolve) => setTimeout(resolve, 1500));
         if (!active) return;
-        onFailure(
-          err?.message?.includes('Compliance')
-            ? 'Compliance screening rejected recipient address (matched the demo register).'
-            : err?.message || 'On-chain proof verification rejected.'
-        );
+        onFailure(failure);
       }
     };
 

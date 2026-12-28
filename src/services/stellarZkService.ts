@@ -1,6 +1,13 @@
 import type { PaymentTransaction } from '../types/payments';
 import type { ProofResult } from '../lib/zkProver';
 import { CONTRACTS, isPoolDeployed } from '../config/contracts';
+import {
+  DEMO_SANCTIONED_RECIPIENT,
+  RegisterMatchError,
+  confirmationTimeoutError,
+  describeFailure,
+  signatureError,
+} from '../lib/sendPayment';
 
 export interface ProofGenerationStep {
   label: string;
@@ -26,7 +33,7 @@ export interface PaymentOptions {
  * The circuit takes exactly 10 entries — unused slots are filled with
  * reserved sentinel values no 31-byte address hash can collide with.
  */
-const SANCTIONED_ADDRESSES = ['GBOFAC_SANCTIONED_ADDRESS_TEST_1234567890'];
+const SANCTIONED_ADDRESSES = [DEMO_SANCTIONED_RECIPIENT];
 const SANCTIONS_LIST_SIZE = 10;
 
 /**
@@ -118,8 +125,9 @@ async function submitPoolOp(
     address: sourceAddress,
   });
   if (signed.error || !signed.signedTxXdr) {
-    onProgress('failed', signed.error?.message || 'Signature rejected in Varial.');
-    throw new Error(signed.error?.message || 'Transaction signing rejected');
+    const error = signatureError(signed.error);
+    onProgress('failed', error.message);
+    throw error;
   }
 
   onProgress('generating', 'Submitting to Stellar testnet...');
@@ -144,7 +152,7 @@ async function submitPoolOp(
     }
     if (Date.now() > deadline) {
       onProgress('failed', 'Timed out waiting for confirmation.');
-      throw new Error('Confirmation timeout');
+      throw confirmationTimeoutError(sendResponse.hash);
     }
     await new Promise((resolve) => setTimeout(resolve, 1500));
   }
@@ -188,9 +196,14 @@ export const stellarZkService = {
       });
       onProgress('success', 'Compliance proof generated. Address not on the demo register.');
       return proof;
-    } catch {
+    } catch (err) {
+      // The prover also throws when it can't load or run, which is not a match.
+      if (!sanctions_list.includes(recipient_hash)) {
+        onProgress('failed', describeFailure(err).message);
+        throw err;
+      }
       onProgress('failed', 'Address matched the demo sanctions register. Transaction blocked.');
-      throw new Error('Compliance verification failed: Sanctioned address match');
+      throw new RegisterMatchError();
     }
   },
 
@@ -217,17 +230,24 @@ export const stellarZkService = {
       }
     }
 
+    const stroops = toStroops(amount);
     try {
       const proof = await generateProof(amountCircuit as never, {
-        amount: toStroops(amount).toString(),
+        amount: stroops.toString(),
         balance: balance.toString(),
         min_amount: '1',
       });
       onProgress('success', 'Amount proven to be within the stated balance.');
       return proof;
-    } catch {
-      onProgress('failed', 'Insufficient assets or invalid amount.');
-      throw new Error('Range proof generation failed: Invalid amount');
+    } catch (err) {
+      const error =
+        stroops > balance
+          ? new Error('The amount is more than your available balance.')
+          : stroops < 1n
+            ? new Error('The amount is too small to send.')
+            : err;
+      onProgress('failed', describeFailure(error).message);
+      throw error;
     }
   },
 
@@ -286,8 +306,9 @@ export const stellarZkService = {
       address: payment.sender,
     });
     if (signed.error || !signed.signedTxXdr) {
-      onProgress('failed', signed.error?.message || 'Signature rejected in Varial.');
-      throw new Error(signed.error?.message || 'Transaction signing rejected');
+      const error = signatureError(signed.error);
+      onProgress('failed', error.message);
+      throw error;
     }
 
     onProgress('generating', 'Submitting to Stellar testnet and verifying proofs on-chain...');
@@ -316,7 +337,7 @@ export const stellarZkService = {
       }
       if (Date.now() > deadline) {
         onProgress('failed', 'Timed out waiting for transaction confirmation.');
-        throw new Error('Confirmation timeout');
+        throw confirmationTimeoutError(sendResponse.hash);
       }
       await new Promise((resolve) => setTimeout(resolve, 1500));
     }
