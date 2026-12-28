@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { mockTreasury, mockVolumeHistory } from '../mocks/treasury';
 import { useSession } from '../context/SessionContext';
 import { useXlmBalance } from '../lib/useHorizon';
 import { VerifiedBadge } from '../components/VerifiedBadge';
@@ -16,7 +15,6 @@ import {
   Users, 
   FileCheck, 
   FileSpreadsheet, 
-  TrendingUp,
   Cpu,
   Loader2,
   Check,
@@ -191,12 +189,12 @@ export const TreasuryOverview: React.FC = () => {
     const [{ publicInputsToBytes }, sdk, freighter] = await Promise.all([
       import('../lib/zkProver'),
       import('@stellar/stellar-sdk'),
-      import('@stellar/freighter-api'),
+      import('@stellar/varial-sdk'),
     ]);
     const { Contract, TransactionBuilder, Address, nativeToScVal, BASE_FEE, rpc } = sdk;
     
     if (!walletAddress) {
-      throw new Error("Freighter wallet is not connected.");
+      throw new Error("Varial wallet is not connected.");
     }
     
     const server = new rpc.Server(CONTRACTS.sorobanRpcUrl);
@@ -300,9 +298,9 @@ export const TreasuryOverview: React.FC = () => {
   return (
     <div className="animate-fade-in">
       <div className="view-title-block">
-        <h1 className="view-title">Treasury & Advanced Modules</h1>
+        <h1 className="view-title">Treasury</h1>
         <p className="view-desc">
-          Monitor your corporate liquidity levels and configure private settlement pipelines. Treasury solvency remains provable without revealing absolute holdings.
+          Your testnet balance, a solvency attestation demo, and pool controls. Balances are public on Stellar.
         </p>
       </div>
 
@@ -312,11 +310,11 @@ export const TreasuryOverview: React.FC = () => {
         <div className="card-premium accented treasury-solvency-card">
           <div>
             <div className="card-header-flex">
-              <span className="card-label">Corporate Solvency Verification</span>
+              <span className="card-label">Solvency Attestation Demo</span>
               {solvencyAttestation === undefined ? null : solvencyAttestation === null ? (
                 <VerifiedBadge type="pending" text="Awaiting Attestation" glow={false} />
               ) : (
-                <VerifiedBadge type="solvency" text="Assets > Liabilities Verified" />
+                <VerifiedBadge type="solvency" text="Demo Proof Attested" />
               )}
             </div>
             <div style={{ margin: '1rem 0' }}>
@@ -325,19 +323,19 @@ export const TreasuryOverview: React.FC = () => {
               </span>
               <div style={{ display: 'flex', alignItems: 'baseline', gap: '1rem', marginTop: '0.5rem' }}>
                 <span className="card-val" style={{ fontSize: '2.5rem', margin: 0 }}>
-                  <RedactedValue
-                    value={
-                      liveBalance
-                        ? `${parseFloat(liveBalance).toLocaleString(undefined, { minimumFractionDigits: 2 })} XLM`
-                        : mockTreasury.totalAssetsRedacted
-                    }
-                    type="blur"
-                    badgeText="Masked on screen"
-                    allowReveal={true}
-                  />
+                  {liveBalance ? (
+                    <RedactedValue
+                      value={`${parseFloat(liveBalance).toLocaleString(undefined, { minimumFractionDigits: 2 })} XLM`}
+                      type="blur"
+                      badgeText="Masked on screen"
+                      allowReveal={true}
+                    />
+                  ) : (
+                    'No balance yet'
+                  )}
                 </span>
                 <span style={{ fontSize: '0.9rem', color: 'var(--color-text-muted)' }}>
-                  {liveBalance ? 'Stellar Testnet · live' : 'USDX Pool'}
+                  {liveBalance ? 'Stellar Testnet · live' : 'XLM on Stellar Testnet'}
                 </span>
               </div>
             </div>
@@ -345,10 +343,9 @@ export const TreasuryOverview: React.FC = () => {
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', borderTop: '1px solid var(--border-color)', paddingTop: '1.25rem', marginTop: '1rem' }}>
             <div>
-              <span style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', display: 'block', textTransform: 'uppercase' }}>Liabilities Proof Claim</span>
+              <span style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', display: 'block', textTransform: 'uppercase' }}>Liabilities Used</span>
               <span style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--color-text-primary)', display: 'inline-flex', alignItems: 'center', gap: '6px', marginTop: '4px' }}>
-                Verified &lt; Assets
-                <VerifiedBadge type="verified" text="Masked" glow={false} />
+                Zero (fixed in this demo)
               </span>
             </div>
             <div>
@@ -435,14 +432,13 @@ export const TreasuryOverview: React.FC = () => {
               <span className="card-label">Daily Transfer Frequency</span>
               <h3 style={{ fontSize: '1rem', fontWeight: 600, marginTop: '2px', color: 'var(--color-text-primary)' }}>Volume Metrics Only</h3>
             </div>
-            <div style={{ color: 'var(--color-success)', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', fontWeight: 600 }}>
-              <TrendingUp size={14} />
-              <span>+18% Vol</span>
-            </div>
           </div>
 
           {/* Core Interactive Bar Chart */}
           <div className="chart-container-premium">
+            {derivedVolumeHistory.length === 0 && (
+              <span style={{ margin: 'auto', fontSize: '0.85rem', color: 'var(--color-text-muted)' }}>No payments yet</span>
+            )}
             {derivedVolumeHistory.map((h, idx) => {
               const percentage = (h.paymentCount / maxVolume) * 100;
               return (
@@ -475,22 +471,22 @@ export const TreasuryOverview: React.FC = () => {
       {/* Advanced Modules Section with Coming Soon Shells */}
       <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.5rem', letterSpacing: '-0.01em', display: 'flex', alignItems: 'center', gap: '8px' }}>
         <Cpu size={20} style={{ color: 'var(--color-accent)' }} />
-        Programmable Private Modules
+        Concepts (Not Built)
       </h2>
       <p style={{ fontSize: '0.875rem', color: 'var(--color-text-secondary)', marginBottom: '2rem' }}>
-        Configure advanced smart contract workflows verified with zero-knowledge assertions.
+        None of these modules work today, and the details shown are placeholders.
       </p>
 
       <div className="coming-soon-grid">
         
-        {/* Module 1: Private Recurring Payments */}
+        {/* Module 1: Recurring Payments */}
         <div className="coming-soon-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <Calendar size={18} style={{ color: 'var(--color-text-secondary)' }} />
             <ComingSoonBadge />
           </div>
           <div>
-            <h3 className="coming-soon-title">Private Recurring Transfers</h3>
+            <h3 className="coming-soon-title">Recurring Transfers</h3>
             <p className="coming-soon-desc">Automate recurring institutional payments under an on-chain per-period cap.</p>
           </div>
           <div className="coming-soon-skeleton-input">
@@ -498,37 +494,34 @@ export const TreasuryOverview: React.FC = () => {
           </div>
         </div>
 
-        {/* Module 2: Private Cross-Border Payroll — real circuit, integration pending */}
+        {/* Module 2: Payroll — test circuit only, no contract */}
         <div className="coming-soon-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <Users size={18} style={{ color: 'var(--color-text-secondary)' }} />
-            <ComingSoonBadge label="Circuit Ready" />
+            <ComingSoonBadge label="Circuit only" />
           </div>
           <div>
-            <h3 className="coming-soon-title">Private Batch Payroll</h3>
-            <p className="coming-soon-desc">Disburse worker salaries in bulk without revealing compensation sizes. Proves the pool covers the run and every recipient is approved — salaries and identities stay private.</p>
+            <h3 className="coming-soon-title">Batch Payroll</h3>
+            <p className="coming-soon-desc">Prove a payroll run is covered and every recipient is approved. A test circuit exists, but no contract uses it.</p>
           </div>
           <div className="coming-soon-skeleton-input">
-            <span>ZK circuit: nargo test 3/3 • UltraHonk proof verified (14,592 B)</span>
+            <span>Circuit: nargo test 3/3 • UltraHonk proof verified (14,592 B)</span>
           </div>
         </div>
 
-        {/* Module 3: Private Supplier Payments */}
+        {/* Module 3: Supplier Invoicing */}
         <div className="coming-soon-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <FileSpreadsheet size={18} style={{ color: 'var(--color-text-secondary)' }} />
             <ComingSoonBadge />
           </div>
           <div>
-            <h3 className="coming-soon-title">Confidential Invoicing</h3>
-            <p className="coming-soon-desc">Settle supplier accounts while redacting balance sheets from competitors.</p>
-          </div>
-          <div className="coming-soon-skeleton-input">
-            <span>Active: 8 unpaid invoices • Vendor: Masked</span>
+            <h3 className="coming-soon-title">Supplier Invoicing</h3>
+            <p className="coming-soon-desc">Settle supplier invoices with a compliance proof attached to each payment.</p>
           </div>
         </div>
 
-        {/* Module 4: Confidential Escrow */}
+        {/* Module 4: Escrow */}
         <div className="coming-soon-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <Layers size={18} style={{ color: 'var(--color-text-secondary)' }} />
@@ -536,7 +529,7 @@ export const TreasuryOverview: React.FC = () => {
           </div>
           <div>
             <h3 className="coming-soon-title">Condition-Based Escrow</h3>
-            <p className="coming-soon-desc">Lock and release institutional assets automatically based on private oracle logic.</p>
+            <p className="coming-soon-desc">Lock assets and release them when an agreed condition is met.</p>
           </div>
           <div className="coming-soon-skeleton-input">
             <span>Condition: Ship confirmation • Held by: escrow contract</span>
@@ -551,14 +544,11 @@ export const TreasuryOverview: React.FC = () => {
           </div>
           <div>
             <h3 className="coming-soon-title">Multi-Sig Approval Queue</h3>
-            <p className="coming-soon-desc">Sign private transactions in distributed groups, yielding a single public proof.</p>
-          </div>
-          <div className="coming-soon-skeleton-input">
-            <span>Approvals: 1 of 3 signed • Tx ID: Protected</span>
+            <p className="coming-soon-desc">Collect the required signatures on a payment before it is sent.</p>
           </div>
         </div>
 
-        {/* Module 6: Private Tokenized Asset Settlement */}
+        {/* Module 6: Tokenized Asset Settlement */}
         <div className="coming-soon-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <Briefcase size={18} style={{ color: 'var(--color-text-secondary)' }} />
@@ -566,10 +556,7 @@ export const TreasuryOverview: React.FC = () => {
           </div>
           <div>
             <h3 className="coming-soon-title">Tokenized Asset Settlement</h3>
-            <p className="coming-soon-desc">Trade tokenized institutional assets, certificates, and bonds privately.</p>
-          </div>
-          <div className="coming-soon-skeleton-input">
-            <span>Trade Pair: USDX/EURX • Execution: Private</span>
+            <p className="coming-soon-desc">Trade tokenized assets, certificates and bonds.</p>
           </div>
         </div>
 

@@ -1,6 +1,13 @@
-import type { PaymentTransaction } from '../mocks/payments';
+import type { PaymentTransaction } from '../types/payments';
 import type { ProofResult } from '../lib/zkProver';
 import { CONTRACTS, isPoolDeployed } from '../config/contracts';
+import {
+  DEMO_SANCTIONED_RECIPIENT,
+  RegisterMatchError,
+  confirmationTimeoutError,
+  describeFailure,
+  signatureError,
+} from '../lib/sendPayment';
 
 export interface ProofGenerationStep {
   label: string;
@@ -21,11 +28,12 @@ export interface PaymentOptions {
 
 /**
  * Demo sanctions register. In production this list is published by the
- * compliance authority; here it seeds the circuit's public sanctions_list.
+ * compliance authority; here it is one made-up address, used as the circuit's
+ * sanctions_list input. The contracts pin its commitment, so it cannot be updated.
  * The circuit takes exactly 10 entries — unused slots are filled with
  * reserved sentinel values no 31-byte address hash can collide with.
  */
-const SANCTIONED_ADDRESSES = ['GBOFAC_SANCTIONED_ADDRESS_TEST_1234567890'];
+const SANCTIONED_ADDRESSES = [DEMO_SANCTIONED_RECIPIENT];
 const SANCTIONS_LIST_SIZE = 10;
 
 /**
@@ -94,7 +102,7 @@ async function submitPoolOp(
 ): Promise<{ txHash: string; ledgerIndex: number }> {
   const [sdk, freighter] = await Promise.all([
     import('@stellar/stellar-sdk'),
-    import('@stellar/freighter-api'),
+    import('@stellar/varial-sdk'),
   ]);
   const { TransactionBuilder, BASE_FEE, rpc } = sdk;
 
@@ -111,14 +119,15 @@ async function submitPoolOp(
 
   const prepared = await server.prepareTransaction(tx);
 
-  onProgress('generating', 'Awaiting signature in Freighter...');
+  onProgress('generating', 'Awaiting signature in Varial...');
   const signed = await freighter.signTransaction(prepared.toXDR(), {
     networkPassphrase: CONTRACTS.networkPassphrase,
     address: sourceAddress,
   });
   if (signed.error || !signed.signedTxXdr) {
-    onProgress('failed', signed.error?.message || 'Signature rejected in Freighter.');
-    throw new Error(signed.error?.message || 'Transaction signing rejected');
+    const error = signatureError(signed.error);
+    onProgress('failed', error.message);
+    throw error;
   }
 
   onProgress('generating', 'Submitting to Stellar testnet...');
@@ -143,14 +152,14 @@ async function submitPoolOp(
     }
     if (Date.now() > deadline) {
       onProgress('failed', 'Timed out waiting for confirmation.');
-      throw new Error('Confirmation timeout');
+      throw confirmationTimeoutError(sendResponse.hash);
     }
     await new Promise((resolve) => setTimeout(resolve, 1500));
   }
 }
 
 /**
- * ZK Proof & Stellar Integration Service.
+ * Proof and Stellar integration service.
  * Proof generation is REAL (Noir + UltraHonk, keccak transcript, in the
  * browser) and verification is REAL and ON-CHAIN: the ARCANUM Verifier Soroban
  * contract on testnet verifies both proofs and executes the transfer
@@ -158,9 +167,9 @@ async function submitPoolOp(
  */
 export const stellarZkService = {
   /**
-   * Generates a real zero-knowledge compliance proof: the recipient's hash is
-   * proven to differ from every entry of the public sanctions list, without
-   * revealing the recipient. Throws if the recipient is on the list — the
+   * Generates a real compliance proof: the recipient's hash is proven to differ
+   * from every entry of the demo sanctions list. The recipient hash is a public
+   * input. Throws if the recipient is on the list — the
    * circuit constraint itself fails, no proof can be produced.
    */
   async generateComplianceProof(
@@ -168,12 +177,12 @@ export const stellarZkService = {
     onProgress: ProgressCallback,
     options?: PaymentOptions
   ): Promise<ProofResult> {
-    onProgress('generating', 'Hashing recipient and proving non-membership of sanctions register...');
+    onProgress('generating', 'Hashing recipient and checking the demo sanctions register...');
     const { generateProof, hashToField } = await loadProver();
     const { default: complianceCircuit } = await import('../circuits/compliance_circuit.json');
 
     // Demo triggers: addresses containing SANCTION (or the simulate-failure
-    // toggle) are treated as present on the OFAC register.
+    // toggle) are treated as present on the demo register.
     const isFlagged =
       options?.simulateFailure || recipientAddress.toUpperCase().includes('SANCTION');
 
@@ -185,25 +194,30 @@ export const stellarZkService = {
         recipient_hash,
         sanctions_list,
       });
-      onProgress('success', 'Compliance proof generated. Address not on the sanctions register.');
+      onProgress('success', 'Compliance proof generated. Address not on the demo register.');
       return proof;
-    } catch {
-      onProgress('failed', 'Address flagged by OFAC SDN register. Transaction blocked.');
-      throw new Error('Compliance verification failed: Sanctioned address match');
+    } catch (err) {
+      // The prover also throws when it can't load or run, which is not a match.
+      if (!sanctions_list.includes(recipient_hash)) {
+        onProgress('failed', describeFailure(err).message);
+        throw err;
+      }
+      onProgress('failed', 'Address matched the demo sanctions register. Transaction blocked.');
+      throw new RegisterMatchError();
     }
   },
 
   /**
-   * Generates a real zero-knowledge range proof: amount >= 1 stroop and
-   * amount <= balance, with both amount and balance kept private. The balance
-   * is the connected wallet's real XLM balance from Horizon.
+   * Generates a real range proof: amount >= 1 stroop and amount <= balance. The
+   * amount is a public input. The balance is supplied by this client (from
+   * Horizon, or a fallback) and the contract cannot check it.
    */
   async generateConfidentialAmountProof(
     amount: number,
     onProgress: ProgressCallback,
     options?: PaymentOptions
   ): Promise<ProofResult> {
-    onProgress('generating', 'Proving amount is within balance range without revealing values...');
+    onProgress('generating', 'Proving the amount is within the stated balance...');
     const { generateProof } = await loadProver();
     const { default: amountCircuit } = await import('../circuits/amount_circuit.json');
 
@@ -216,17 +230,24 @@ export const stellarZkService = {
       }
     }
 
+    const stroops = toStroops(amount);
     try {
       const proof = await generateProof(amountCircuit as never, {
-        amount: toStroops(amount).toString(),
+        amount: stroops.toString(),
         balance: balance.toString(),
         min_amount: '1',
       });
-      onProgress('success', 'Amount proven to be within balance range and asset limits.');
+      onProgress('success', 'Amount proven to be within the stated balance.');
       return proof;
-    } catch {
-      onProgress('failed', 'Insufficient assets or invalid amount.');
-      throw new Error('Range proof generation failed: Invalid amount');
+    } catch (err) {
+      const error =
+        stroops > balance
+          ? new Error('The amount is more than your available balance.')
+          : stroops < 1n
+            ? new Error('The amount is too small to send.')
+            : err;
+      onProgress('failed', describeFailure(error).message);
+      throw error;
     }
   },
 
@@ -247,7 +268,7 @@ export const stellarZkService = {
     const [{ publicInputsToBytes }, sdk, freighter] = await Promise.all([
       loadProver(),
       import('@stellar/stellar-sdk'),
-      import('@stellar/freighter-api'),
+      import('@stellar/varial-sdk'),
     ]);
     const { Contract, TransactionBuilder, Address, nativeToScVal, BASE_FEE, rpc } = sdk;
 
@@ -279,14 +300,15 @@ export const stellarZkService = {
     // where an invalid proof gets rejected before the user signs anything.
     const prepared = await server.prepareTransaction(tx);
 
-    onProgress('generating', 'Awaiting signature in Freighter...');
+    onProgress('generating', 'Awaiting signature in Varial...');
     const signed = await freighter.signTransaction(prepared.toXDR(), {
       networkPassphrase: CONTRACTS.networkPassphrase,
       address: payment.sender,
     });
     if (signed.error || !signed.signedTxXdr) {
-      onProgress('failed', signed.error?.message || 'Signature rejected in Freighter.');
-      throw new Error(signed.error?.message || 'Transaction signing rejected');
+      const error = signatureError(signed.error);
+      onProgress('failed', error.message);
+      throw error;
     }
 
     onProgress('generating', 'Submitting to Stellar testnet and verifying proofs on-chain...');
@@ -315,16 +337,15 @@ export const stellarZkService = {
       }
       if (Date.now() > deadline) {
         onProgress('failed', 'Timed out waiting for transaction confirmation.');
-        throw new Error('Confirmation timeout');
+        throw confirmationTimeoutError(sendResponse.hash);
       }
       await new Promise((resolve) => setTimeout(resolve, 1500));
     }
   },
 
   /**
-   * SHIELDED POOL (Phase 5) — routes value so no plaintext transfer touches
-   * the ledger. Deposits/withdrawals are visible; shielded transfers move only
-   * internal balances and emit just a proof hash.
+   * SHIELDED POOL (Phase 5): moves internal balances without a token transfer.
+   * This does not hide anything: call arguments and stored balances are public.
    * Requires `CONTRACTS.pool` to be set (post-deploy); until then these throw.
    */
 
@@ -353,9 +374,9 @@ export const stellarZkService = {
   },
 
   /**
-   * The private transfer: verify both proofs on-chain, then move value between
-   * internal pool balances. No token transfer, so no sender/recipient/amount
-   * ever lands on the public ledger — only the proof hash.
+   * Verify both proofs on-chain, then move value between internal pool
+   * balances. No token transfer is made, but sender, recipient and amount are
+   * public call arguments.
    */
   async shieldedTransfer(
     complianceProof: ProofResult,
@@ -445,7 +466,7 @@ export const stellarZkService = {
   },
 
   /**
-   * Combined workflow for sending a confidential payment: two ZK proofs in
+   * Combined workflow for sending a payment: two proofs in
    * the browser, then one Soroban transaction that verifies both on-chain and
    * settles the transfer.
    */
@@ -460,11 +481,11 @@ export const stellarZkService = {
     try {
       if (!options?.walletAddress) {
         onStepChange(0, 'failed', 'No wallet connected.');
-        throw new Error('Connect a Freighter wallet before sending');
+        throw new Error('Connect a Varial wallet before sending');
       }
       if (options.network && options.network !== 'testnet') {
-        onStepChange(0, 'failed', 'Switch Freighter to TESTNET — the verifier contract lives there.');
-        throw new Error('Wrong network: switch Freighter to testnet');
+        onStepChange(0, 'failed', 'Switch Varial to TESTNET — the verifier contract lives there.');
+        throw new Error('Wrong network: switch Varial to testnet');
       }
 
       // Step 1: Compliance
@@ -483,8 +504,8 @@ export const stellarZkService = {
 
       // Step 3: On-chain verification + settlement.
       // If the shielded pool is deployed AND the sender has enough internal
-      // balance, route through it so no amount touches the ledger. Otherwise
-      // fall back to the verified (but visible) transfer so the flow never
+      // balance, route through it, which skips the token transfer. Otherwise
+      // fall back to the direct transfer so the flow never
       // breaks for a sender who hasn't deposited yet.
       const sender = options.walletAddress;
       let routedThroughPool = false;
@@ -548,7 +569,7 @@ export const stellarZkService = {
   },
 
   /**
-   * Simulates toggle of selective disclosure (real crypto lands in Phase 6).
+   * Mock-up only: no encryption or keys exist, so this changes nothing on-chain.
    */
   async setAuditorAccess(auditorId: string, grant: boolean): Promise<boolean> {
     console.log(`Setting access for ${auditorId} to ${grant}`);

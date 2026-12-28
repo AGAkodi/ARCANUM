@@ -19,7 +19,7 @@ export const RedactedValue: React.FC<RedactedValueProps> = ({
   badgeText = 'Masked',
   isPrivate = true,
   allowReveal = true,
-  tooltipText = 'Zero-Knowledge Proof Verified'
+  tooltipText = 'Hidden on this screen only'
 }) => {
   const [revealed, setRevealed] = useState(false);
 
@@ -59,7 +59,7 @@ export const RedactedValue: React.FC<RedactedValueProps> = ({
             marginLeft: '2px',
             transition: 'color 0.2s'
           }}
-          title={revealed ? "Redact details" : "Simulate authorized reveal"}
+          title={revealed ? "Hide value" : "Show value"}
           onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--color-accent)')}
           onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--color-text-muted)')}
         >

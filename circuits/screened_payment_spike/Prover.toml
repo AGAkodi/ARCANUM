@@ -1,0 +1,9 @@
+commitment = "0x124a40ca7b39d9479520673ae6e02f6908047b9259d8b92c105bcfd228bcb911"
+screening_root = "0x2872cd5f5b86883bd20375f3c9436b9b56f257c4331c26a74d7c5af606a84da6"
+today = 20815
+amount = "500"
+recipient_key = "42"
+blinding = "99"
+valid_until = 20900
+path = ["7","7","7","7","7","7","7","7","7","7","7","7","7","7","7","7"]
+is_right = [false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false]

@@ -13,7 +13,7 @@ type Status = { kind: 'idle' | 'progress' | 'success' | 'error'; msg: string };
  * Shielded pool controls: deposit XLM into the pool, withdraw back to the
  * wallet, and view the internal shielded balance. Deposits and withdrawals are
  * visible on the ledger by design; transfers between pool balances (done in the
- * Send flow) reveal no amount. Renders only when the pool is deployed.
+ * Send flow) emit no token transfer, but their arguments are public too. Renders only when the pool is deployed.
  */
 export const ShieldedPoolPanel: React.FC = () => {
   const { walletAddress } = useSession();
@@ -130,7 +130,7 @@ export const ShieldedPoolPanel: React.FC = () => {
             : 'Connect wallet'}
         </div>
         <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginTop: '0.4rem', lineHeight: 1.5 }}>
-          Deposits and withdrawals are visible on-chain. Sending between pool balances reveals no amount — only a proof hash.
+          Deposits and withdrawals are visible on-chain. Sending between pool balances makes no token transfer, but sender, recipient and amount are still visible in the call.
         </p>
       </div>
 

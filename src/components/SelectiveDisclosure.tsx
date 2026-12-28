@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import type { SelectiveDisclosureViewer } from '../mocks/compliance';
+import type { SelectiveDisclosureViewer } from '../types/compliance';
 import { Shield, UserPlus, X } from 'lucide-react';
 
 interface SelectiveDisclosureProps {
@@ -96,7 +96,7 @@ export const SelectiveDisclosure: React.FC<SelectiveDisclosureProps> = ({ viewer
             Selective Disclosure & Authorized Viewers
           </h2>
           <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', maxWidth: '750px', lineHeight: 1.5 }}>
-            Grant specific parties the ability to decrypt and view transaction details. All other observers see only verified proof hashes.
+            Interface preview. No records are encrypted and no keys are issued yet, so these controls change what this screen shows and nothing on-chain.
           </p>
         </div>
         
@@ -136,7 +136,7 @@ export const SelectiveDisclosure: React.FC<SelectiveDisclosureProps> = ({ viewer
               <input 
                 type="text" 
                 className="form-input" 
-                placeholder="e.g. Deloitte Audit Desk" 
+                placeholder="e.g. Audit desk" 
                 value={newName} 
                 onChange={(e) => setNewName(e.target.value)}
                 style={{ padding: '8px 12px', fontSize: '0.85rem' }}
@@ -149,7 +149,7 @@ export const SelectiveDisclosure: React.FC<SelectiveDisclosureProps> = ({ viewer
               <input 
                 type="text" 
                 className="form-input" 
-                placeholder="e.g. SEC FinHub Division" 
+                placeholder="e.g. Example Auditors Ltd" 
                 value={newOrg} 
                 onChange={(e) => setNewOrg(e.target.value)}
                 style={{ padding: '8px 12px', fontSize: '0.85rem' }}
@@ -194,6 +194,11 @@ export const SelectiveDisclosure: React.FC<SelectiveDisclosureProps> = ({ viewer
 
       {/* Viewer Entries List */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        {viewersList.length === 0 && (
+          <p style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', textAlign: 'center', padding: '1rem' }}>
+            No viewers yet
+          </p>
+        )}
         {viewersList.map((viewer) => {
           const isExpanded = expandedViewerId === viewer.id;
           
@@ -227,17 +232,17 @@ export const SelectiveDisclosure: React.FC<SelectiveDisclosureProps> = ({ viewer
                         borderRadius: '4px',
                         textTransform: 'uppercase',
                         letterSpacing: '0.05em',
-                        ...getAccessBadgeStyle(viewer.id === 'auditor_01' ? 'Selected Transactions' : viewer.id === 'auditor_04' ? 'Read Only' : 'Full Ledger Access')
+                        ...getAccessBadgeStyle('Full Ledger Access')
                       }}
                     >
-                      {viewer.id === 'auditor_01' ? 'Selected Transactions' : viewer.id === 'auditor_04' ? 'Read Only' : 'Full Ledger Access'}
+                      Full Ledger Access
                     </span>
                   </div>
                   <span style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)' }}>
                     Role: <strong style={{ color: 'var(--color-text-primary)' }}>{viewer.role}</strong> • Organization: <strong style={{ color: 'var(--color-text-primary)' }}>{viewer.organization}</strong>
                   </span>
                   <span style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)' }}>
-                    Last Decryption Pull: {viewer.lastAccessed === 'Never' ? 'Never' : new Date(viewer.lastAccessed).toLocaleString()}
+                    Last access: {viewer.lastAccessed === 'Never' ? 'Never' : new Date(viewer.lastAccessed).toLocaleString()}
                   </span>
                 </div>
 
@@ -280,32 +285,19 @@ export const SelectiveDisclosure: React.FC<SelectiveDisclosureProps> = ({ viewer
                   }}
                 >
                   <span style={{ fontWeight: 600, color: 'var(--color-text-primary)', display: 'block', marginBottom: '0.5rem' }}>
-                    AUTHORIZED DECRYPTION SCOPE:
+                    EXAMPLE SCOPE:
                   </span>
                   
                   {viewer.accessGranted ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', padding: '8px', backgroundColor: 'var(--bg-input)', borderRadius: '6px', border: '1px solid var(--border-color)' }}>
-                      {viewer.id === 'auditor_01' ? (
-                        <>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)' }}>
-                            <span>● tx_90823412 (Supplier invoice #4928)</span>
-                            <span style={{ color: 'var(--color-success)' }}>Granted</span>
-                          </div>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: 'var(--font-mono)' }}>
-                            <span>● tx_90823416 (Treasury deployment refund)</span>
-                            <span style={{ color: 'var(--color-success)' }}>Granted</span>
-                          </div>
-                        </>
-                      ) : (
-                        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                          <span>● All records in institutional ledger book (GA_ARCANUM_SYSTEM...)</span>
-                          <span style={{ color: 'var(--color-success)', fontWeight: 600 }}>Unconditional Access</span>
-                        </div>
-                      )}
+                      <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                        <span>● All records</span>
+                        <span style={{ color: 'var(--color-success)', fontWeight: 600 }}>Preview only</span>
+                      </div>
                     </div>
                   ) : (
                     <p style={{ color: 'var(--color-error)', fontStyle: 'italic' }}>
-                      Access has been revoked. Decryption keys are invalidated on-chain.
+                      Access is switched off in this preview. No keys exist on-chain yet.
                     </p>
                   )}
                 </div>

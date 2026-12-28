@@ -2,9 +2,10 @@
 
 import React from 'react';
 import { ShieldAlert, Lock } from 'lucide-react';
+import type { PaymentFailure } from '../lib/sendPayment';
 
 interface ComplianceFailureResultProps {
-  reasonCode: string;
+  failure: PaymentFailure;
   recipient: string;
   amount: number;
   currency: string;
@@ -13,26 +14,14 @@ interface ComplianceFailureResultProps {
 }
 
 export const ComplianceFailureResult: React.FC<ComplianceFailureResultProps> = ({
-  reasonCode,
+  failure,
   recipient,
   amount,
   currency,
   onTryAgain,
   onReviewCompliance
 }) => {
-  // Map compliance error codes to human-readable institutional descriptions
-  const getReasonMessage = (code: string) => {
-    switch (code) {
-      case 'sanctioned':
-        return 'Recipient address did not pass sanctions screening (OFAC SDN watchlist match).';
-      case 'kyc_incomplete':
-        return 'Recipient onboarding credentials are incomplete or corporate KYC is expired.';
-      case 'limit_exceeded':
-        return 'Transfer amount exceeds single-transaction compliance limits (Range Proof failed).';
-      default:
-        return 'Transaction blocked by institutional compliance rules (OFAC/KYC screening fail).';
-    }
-  };
+  const { registerMatch, message } = failure;
 
   const truncatedRecipient = recipient 
     ? recipient.slice(0, 8) + '...' + recipient.slice(-8)
@@ -82,7 +71,7 @@ export const ComplianceFailureResult: React.FC<ComplianceFailureResultProps> = (
           letterSpacing: '-0.01em'
         }}
       >
-        Compliance Check Failed — Payment Blocked
+        {registerMatch ? 'Compliance Check Failed — Payment Blocked' : 'Payment Not Sent'}
       </h2>
       
       <p 
@@ -94,7 +83,9 @@ export const ComplianceFailureResult: React.FC<ComplianceFailureResultProps> = (
           marginBottom: '2rem'
         }}
       >
-        This transaction did not pass required compliance verification. No assets were moved from your treasury balance.
+        {registerMatch
+          ? 'This transaction did not pass required compliance verification. No assets were moved from your treasury balance.'
+          : 'The payment was not confirmed on Stellar. The reason is below.'}
       </p>
 
       {/* Reason Detail Box */}
@@ -114,13 +105,13 @@ export const ComplianceFailureResult: React.FC<ComplianceFailureResultProps> = (
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
-          <span style={{ color: 'var(--color-text-secondary)' }}>Compliance Status</span>
-          <span style={{ color: 'var(--color-error)', fontWeight: 700, letterSpacing: '0.05em' }}>BLOCKED</span>
+          <span style={{ color: 'var(--color-text-secondary)' }}>{registerMatch ? 'Compliance Status' : 'Status'}</span>
+          <span style={{ color: 'var(--color-error)', fontWeight: 700, letterSpacing: '0.05em' }}>{registerMatch ? 'BLOCKED' : 'NOT SENT'}</span>
         </div>
         
-        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
-          <span style={{ color: 'var(--color-text-secondary)' }}>Screening Logic</span>
-          <span style={{ color: 'var(--color-text-primary)', fontFamily: 'var(--font-mono)' }}>{getReasonMessage(reasonCode)}</span>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', fontSize: '0.85rem' }}>
+          <span style={{ color: 'var(--color-text-secondary)', flexShrink: 0 }}>{registerMatch ? 'Screening Logic' : 'Reason'}</span>
+          <span style={{ color: 'var(--color-text-primary)', fontFamily: 'var(--font-mono)', minWidth: 0, overflowWrap: 'anywhere' }}>{message}</span>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', borderTop: '1px solid rgba(255,255,255,0.03)', paddingTop: '0.75rem' }}>
@@ -135,7 +126,7 @@ export const ComplianceFailureResult: React.FC<ComplianceFailureResultProps> = (
       </div>
 
       {/* Guidance explainer */}
-      <div 
+      {registerMatch && <div 
         style={{ 
           borderTop: '1px solid var(--border-color)', 
           paddingTop: '1.25rem', 
@@ -149,9 +140,9 @@ export const ComplianceFailureResult: React.FC<ComplianceFailureResultProps> = (
       >
         <Lock size={14} style={{ color: 'var(--color-error)', flexShrink: 0, marginTop: '2px' }} />
         <span>
-          Compliance checks are processed locally before ZK proofs compile. If a sanctions screening fails, the proof builder immediately aborts execution, ensuring blocked keys are never validated on-chain.
+          Screening runs in your browser. If the recipient is on the register, no valid proof can be built, and the contract rejects payments without one.
         </span>
-      </div>
+      </div>}
 
       {/* Actions */}
       <div style={{ display: 'flex', gap: '1rem', marginTop: '2.5rem' }}>
@@ -162,7 +153,7 @@ export const ComplianceFailureResult: React.FC<ComplianceFailureResultProps> = (
         >
           Try Another Payment
         </button>
-        <button
+        {registerMatch && <button
           className="btn-primary"
           style={{ 
             flex: 1, 
@@ -174,7 +165,7 @@ export const ComplianceFailureResult: React.FC<ComplianceFailureResultProps> = (
           onClick={onReviewCompliance}
         >
           Review Compliance Details
-        </button>
+        </button>}
       </div>
 
     </div>

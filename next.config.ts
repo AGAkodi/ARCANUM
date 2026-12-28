@@ -4,7 +4,7 @@ import path from 'path';
 const nextConfig: NextConfig = {
   outputFileTracingRoot: path.join(__dirname),
   webpack: (config) => {
-    // stellar-sdk and freighter-api use Node.js built-ins — stub them for the browser
+    // stellar-sdk and varial-sdk use Node.js built-ins — stub them for the browser
     config.resolve.fallback = {
       ...config.resolve.fallback,
       fs: false,

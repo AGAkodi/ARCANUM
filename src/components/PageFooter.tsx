@@ -44,7 +44,7 @@ export const PageFooter: React.FC<PageFooterProps> = ({ onNavClick }) => {
             <span className="logo-text" style={{ fontStyle: 'normal', letterSpacing: '0.15em', fontSize: '1.1rem' }}>ΛRCΛNUM</span>
           </div>
           <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)', lineHeight: 1.5, maxWidth: '280px' }}>
-            Confidential institutional payments on Stellar.
+            Compliance proofs for payments on Stellar.
           </p>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: 'var(--color-text-muted)', marginTop: '0.25rem' }}>
             <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--color-success)', display: 'inline-block', boxShadow: '0 0 6px var(--color-success)' }} />
@@ -61,10 +61,10 @@ export const PageFooter: React.FC<PageFooterProps> = ({ onNavClick }) => {
             Overview
           </button>
           <button onClick={() => handleNavClick('send')} style={{ background: 'transparent', border: 'none', padding: 0, fontSize: '0.825rem', color: 'var(--color-text-secondary)', cursor: 'pointer', textAlign: 'left' }} className="footer-nav-link">
-            Confidential Send
+            Send Payment
           </button>
           <button onClick={() => handleNavClick('explorer')} style={{ background: 'transparent', border: 'none', padding: 0, fontSize: '0.825rem', color: 'var(--color-text-secondary)', cursor: 'pointer', textAlign: 'left' }} className="footer-nav-link">
-            ZK Explorer
+            Explorer
           </button>
           <button onClick={() => handleNavClick('compliance')} style={{ background: 'transparent', border: 'none', padding: 0, fontSize: '0.825rem', color: 'var(--color-text-secondary)', cursor: 'pointer', textAlign: 'left' }} className="footer-nav-link">
             Compliance Panel
@@ -88,11 +88,8 @@ export const PageFooter: React.FC<PageFooterProps> = ({ onNavClick }) => {
           <a href="https://noir-lang.org" target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.825rem', color: 'var(--color-text-secondary)', textDecoration: 'none' }} className="footer-nav-link">
             Noir Language
           </a>
-          <a href="https://dev.risczero.com" target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.825rem', color: 'var(--color-text-secondary)', textDecoration: 'none' }} className="footer-nav-link">
-            RISC Zero VM
-          </a>
           <p style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', marginTop: '0.5rem' }}>
-            Zero-knowledge proofs verified on-chain
+            Cryptographic proofs verified on-chain
           </p>
         </div>
       </div>
@@ -115,7 +112,7 @@ export const PageFooter: React.FC<PageFooterProps> = ({ onNavClick }) => {
       >
         <span>© 2025 ΛRCΛNUM. Built for the Real-World ZK on Stellar Hackathon.</span>
         <a 
-          href="https://github.com" 
+          href="https://github.com/AGAkodi/ARCANUM"
           target="_blank" 
           rel="noopener noreferrer" 
           style={{ color: 'var(--color-text-muted)', textDecoration: 'none' }}

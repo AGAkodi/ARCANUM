@@ -6,6 +6,12 @@ import { ShieldCheck, ArrowRight, HelpCircle, ChevronDown, ChevronUp } from 'luc
 import { VerifiedBadge } from '../components/VerifiedBadge';
 import { isRealTxHash } from '../lib/useHorizon';
 import { explorerTxUrl } from '../config/contracts';
+import {
+  DEMO_CLEAR_RECIPIENT,
+  DEMO_SANCTIONED_RECIPIENT,
+  checkRecipient,
+  type PaymentFailure,
+} from '../lib/sendPayment';
 
 export const SendPaymentFlow: React.FC = () => {
   const { addPayment, setActiveTab } = useSession();
@@ -16,30 +22,38 @@ export const SendPaymentFlow: React.FC = () => {
   
   // Form inputs
   const [recipient, setRecipient] = useState('');
+  const [recipientError, setRecipientError] = useState<string | null>(null);
   const [amount, setAmount] = useState<number | ''>('');
   const [memo, setMemo] = useState('');
-  const [currency, setCurrency] = useState('USDX');
+  const [currency, setCurrency] = useState('XLM');
   const [simulateFailure, setSimulateFailure] = useState(false);
   
   // Collapsible explainer toggle
   const [explainerOpen, setExplainerOpen] = useState(true);
 
   const [generatedTx, setGeneratedTx] = useState<any>(null);
+  const [failure, setFailure] = useState<PaymentFailure | null>(null);
 
   // Handle address pre-population for demo convenience
   const setDemoAddress = (type: 'valid' | 'sanctioned') => {
+    setRecipientError(null);
     if (type === 'valid') {
-      setRecipient('GB7Y4ZK9XZOPQLW12456ASDFGHJKLQWERT123456');
+      setRecipient(DEMO_CLEAR_RECIPIENT);
       setSimulateFailure(false);
     } else {
-      setRecipient('GBOFAC_SANCTIONED_ADDRESS_TEST_1234567890');
+      setRecipient(DEMO_SANCTIONED_RECIPIENT);
       setSimulateFailure(true);
     }
   };
 
-  const handleStartPayment = (e: React.FormEvent) => {
+  const handleStartPayment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!recipient || !amount || amount <= 0) return;
+    const address = recipient.trim();
+    const problem = await checkRecipient(address);
+    setRecipientError(problem);
+    if (problem) return;
+    setRecipient(address);
     setResultState('none');
     setStep('proving');
   };
@@ -56,9 +70,9 @@ export const SendPaymentFlow: React.FC = () => {
   return (
     <div className="animate-fade-in">
       <div className="view-title-block">
-        <h1 className="view-title">Confidential Payment Generator</h1>
+        <h1 className="view-title">Send a Payment</h1>
         <p className="view-desc">
-          Transact securely on Stellar without revealing identities or transaction sizes. Compliance rules are enforced via privacy-preserving proofs.
+          Each payment settles only after its proofs verify on-chain. Sender, recipient and amount are visible on Stellar.
         </p>
       </div>
 
@@ -96,10 +110,18 @@ export const SendPaymentFlow: React.FC = () => {
                 required
                 placeholder="e.g. GB7Y4ZK9..."
                 value={recipient}
-                onChange={(e) => setRecipient(e.target.value)}
+                onChange={(e) => {
+                  setRecipient(e.target.value);
+                  setRecipientError(null);
+                }}
               />
+              {recipientError && (
+                <span role="alert" style={{ fontSize: '0.75rem', color: 'var(--color-error)', marginTop: '4px', display: 'block' }}>
+                  {recipientError}
+                </span>
+              )}
               <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginTop: '4px', display: 'block' }}>
-                Full G-address format. This will be completely redacted from the public ledger record.
+                Full G-address format. The recipient and amount will be public on Stellar.
               </span>
             </div>
 
@@ -125,9 +147,6 @@ export const SendPaymentFlow: React.FC = () => {
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
                 >
-                  <option value="USDX">USDX</option>
-                  <option value="EURX">EURX</option>
-                  <option value="USDC">USDC</option>
                   <option value="XLM">XLM</option>
                 </select>
               </div>
@@ -143,7 +162,7 @@ export const SendPaymentFlow: React.FC = () => {
                 onChange={(e) => setMemo(e.target.value)}
               />
               <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginTop: '4px', display: 'block' }}>
-                Only readable by authorized auditors through selective disclosure keys.
+                Saved in this browser only. Not sent on-chain.
               </span>
             </div>
 
@@ -156,9 +175,10 @@ export const SendPaymentFlow: React.FC = () => {
                   checked={simulateFailure}
                   onChange={(e) => {
                     setSimulateFailure(e.target.checked);
+                    setRecipientError(null);
                     if (e.target.checked) {
-                      setRecipient('GBOFAC_SANCTIONED_ADDRESS_TEST_1234567890');
-                    } else if (recipient === 'GBOFAC_SANCTIONED_ADDRESS_TEST_1234567890') {
+                      setRecipient(DEMO_SANCTIONED_RECIPIENT);
+                    } else if (recipient === DEMO_SANCTIONED_RECIPIENT) {
                       setRecipient('');
                     }
                   }}
@@ -169,7 +189,7 @@ export const SendPaymentFlow: React.FC = () => {
                     Simulate Blocked/Sanctioned Recipient
                   </span>
                   <span style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)', display: 'block', marginTop: '2px' }}>
-                    Test the OFAC sanctions screening alert. Demonstrates automated compliance rejection.
+                    Adds the recipient to the demo register to show a blocked payment.
                   </span>
                 </div>
               </label>
@@ -177,7 +197,7 @@ export const SendPaymentFlow: React.FC = () => {
 
             <div className="form-actions-flex">
               <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-                Powered by zk-SNARK & Stellar Soroban Contracts
+                Noir proofs verified by Soroban contracts
               </span>
               <button
                 type="submit"
@@ -204,8 +224,9 @@ export const SendPaymentFlow: React.FC = () => {
               setGeneratedTx(tx);
               setResultState('success');
             }}
-            onFailure={() => {
+            onFailure={(reason) => {
               setGeneratedTx(null);
+              setFailure(reason);
               setResultState('failed');
             }}
           />
@@ -217,13 +238,13 @@ export const SendPaymentFlow: React.FC = () => {
               </div>
               <h2 className="result-title">Payment Confirmed</h2>
               <p className="result-desc">
-                {generatedTx.viaShieldedPool ? 'ZK proofs verified on-chain. This route moves value inside the pool with no token transfer. Call arguments are still visible.' : 'ZK proofs verified on-chain. On this route the recipient and amount are published as call arguments.'}
+                {generatedTx.viaShieldedPool ? 'Proofs verified on-chain. This route moves value inside the pool with no token transfer. Call arguments are still visible.' : 'Proofs verified on-chain. On this route the recipient and amount are published as call arguments.'}
               </p>
 
               <div className="result-details-card">
                 <div className="result-detail-row">
                   <span className="result-detail-lbl">Ledger Status</span>
-                  <span className="result-detail-val" style={{ color: 'var(--color-success)' }}>PROVEN & COMPLIANT</span>
+                  <span className="result-detail-val" style={{ color: 'var(--color-success)' }}>SETTLED, PROOFS VERIFIED</span>
                 </div>
                 <div className="result-detail-row">
                   <span className="result-detail-lbl">Settlement Route</span>
@@ -277,14 +298,14 @@ export const SendPaymentFlow: React.FC = () => {
                 >
                   <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <HelpCircle size={14} />
-                    What was cryptographically proven?
+                    What was proven?
                   </span>
                   {explainerOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                 </button>
 
                 {explainerOpen && (
                   <div className="explainer-body animate-fade-in">
-                    We proved to the Stellar smart contract validator that you possess sufficient funds for this transfer and that the recipient address has passed onboarding compliance, without revealing your balance, the target destination, or the payment amount.
+                    The contract checked that the recipient is not on the demo register and that the amount matches the proof.
                   </div>
                 )}
               </div>
@@ -308,9 +329,9 @@ export const SendPaymentFlow: React.FC = () => {
             </div>
           )}
 
-          {resultState === 'failed' && (
+          {resultState === 'failed' && failure && (
             <ComplianceFailureResult
-              reasonCode={simulateFailure ? 'sanctioned' : 'compliance_fail'}
+              failure={failure}
               recipient={recipient}
               amount={Number(amount)}
               currency={currency}

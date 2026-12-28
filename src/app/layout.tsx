@@ -4,7 +4,7 @@ import '../App.css';
 
 export const metadata: Metadata = {
   title: 'ΛRCΛNUM',
-  description: 'Confidential Institutional Payments on Stellar',
+  description: 'Compliance Proofs for Payments on Stellar',
   icons: { icon: '/favicon.png' },
 };
 

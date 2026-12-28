@@ -12,7 +12,7 @@
 export type StellarNetwork = 'testnet' | 'mainnet';
 
 interface NetworkConfig {
-  /** ZK payment verifier contract id */
+  /** Payment verifier contract id */
   verifier: string;
   /** Shielded pool (`arcanum_pool`) contract id — '' until deployed */
   pool: string;

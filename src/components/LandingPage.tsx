@@ -2,8 +2,7 @@
 
 import React, { useState } from 'react';
 import { useSession } from '../context/SessionContext';
-import { Lock, Wallet, ArrowRight, ExternalLink, AlertTriangle } from 'lucide-react';
-import { VerifiedBadge } from './VerifiedBadge';
+import { Wallet, ArrowRight, ExternalLink, AlertTriangle } from 'lucide-react';
 import { FeatureBreakdown } from './FeatureBreakdown';
 import { SupportingFeatureGrid } from './SupportingFeatureGrid';
 import { LiveOnChainStrip } from './LiveOnChainStrip';
@@ -14,14 +13,15 @@ export const LandingPage: React.FC = () => {
   const [connecting, setConnecting] = useState(false);
 
   const handleConnectClick = async () => {
+    if (freighterInstalled === false) {
+      window.open('https://varialwallet.com/', '_blank', 'noopener,noreferrer');
+      return;
+    }
     setConnecting(true);
     try {
       await connectWallet();
     } catch (err) {
       console.error(err);
-      if (freighterInstalled === false) {
-        window.open('https://www.freighter.app/', '_blank', 'noopener,noreferrer');
-      }
     } finally {
       setConnecting(false);
     }
@@ -33,30 +33,30 @@ export const LandingPage: React.FC = () => {
   const landingFeatures = [
     {
       id: 'confidential_payments',
-      name: 'Confidential Payments',
-      subtext: 'Transact without exposing your book',
-      body: 'Every payment your institution makes is visible to anyone monitoring your wallet address on a public blockchain. ΛRCΛNUM adds compliance you can prove. Before a payment settles, zero-knowledge proofs show the recipient is clear of a sanctions register and the amount is in range, and a Soroban contract verifies them on-chain. The register itself is never published, only a commitment to it. Amount hiding at the protocol level is being built across the Stellar ecosystem, and ΛRCΛNUM is designed to sit on those rails.',
+      name: 'Compliance-Gated Payments',
+      subtext: 'Checked before it settles',
+      body: 'Every payment your institution makes is visible to anyone monitoring your wallet address on a public blockchain. ΛRCΛNUM adds compliance you can prove. Before a payment settles, cryptographic proofs show the recipient is clear of a demo sanctions register and the amount is in range, and a Soroban contract verifies them on-chain. Only a commitment to the register is stored on-chain. Sender, recipient and amount are still public on Stellar today.',
       visualType: 'payments' as const
     },
     {
       id: 'zk_compliance',
-      name: 'Zero Knowledge Compliance',
-      subtext: 'Compliant by proof, not disclosure',
-      body: "Regulatory compliance shouldn't require handing over raw identity data. ΛRCΛNUM runs KYC matching and OFAC SDN sanctions screening locally, off-chain, before a transaction is submitted. The result is a cryptographic compliance proof — a mathematical guarantee that all checks passed — submitted on-chain in place of the underlying data. Regulators and counterparties receive confirmation of compliance, not access to your client records.",
+      name: 'Compliance Proofs',
+      subtext: 'A proof tied to every payment',
+      body: "Before a payment settles, a cryptographic proof shows the recipient is not on a register whose commitment is pinned in the contract. The proof is bound to that recipient, so it cannot be reused for someone else. On testnet the register is a 10-entry demo list. KYC checks and OFAC data are not connected yet.",
       visualType: 'compliance' as const
     },
     {
       id: 'selective_disclosure',
       name: 'Selective Disclosure',
-      subtext: 'Privacy by default',
-      body: "Not everyone should see everything, but some people need to see something. ΛRCΛNUM's selective disclosure system lets institutions issue specific viewing permissions to auditors, regulators, or internal finance teams — granting access to decrypt and view particular transaction records without opening up the full ledger. Everyone else sees zero. Permissions can be granted and revoked at any time from the Compliance Panel.",
+      subtext: 'Interface preview',
+      body: "A preview of how an institution would manage auditor access. This screen is an interface mock-up: no records are encrypted and no keys are issued yet.",
       visualType: 'disclosure' as const
     },
     {
       id: 'provable_solvency',
-      name: 'Provable Solvency',
-      subtext: 'Prove your position without revealing it',
-      body: "Attest solvency on-chain without publishing your balances. A zero-knowledge proof that assets exceed liabilities is verified by a Soroban contract and timestamped under your address. On testnet the inputs are self-reported, so this demonstrates the attestation flow.",
+      name: 'Solvency Attestation (demo)',
+      subtext: 'A test of on-chain attestations',
+      body: "A Soroban contract verifies a proof that assets exceed liabilities and timestamps it under your address. The demo uses your wallet balance as assets and zero as liabilities, so it shows how attestation works. It is not evidence of solvency.",
       visualType: 'solvency' as const
     }
   ];
@@ -84,7 +84,7 @@ export const LandingPage: React.FC = () => {
           ) : notInstalled ? (
             <>
               <ExternalLink size={14} />
-              <span>Install Freighter</span>
+              <span>Install Varial</span>
             </>
           ) : (
             <>
@@ -103,13 +103,13 @@ export const LandingPage: React.FC = () => {
           <div className="landing-hero-text">
             <div className="landing-badge">
               <span className="landing-badge-dot"></span>
-              ZK-STELLAR PLATFORM
+              STELLAR TESTNET PROTOTYPE
             </div>
             <h1 className="landing-title">
-              Confidential Institutional Payments on Stellar
+              Compliance Proofs for Payments on Stellar
             </h1>
             <p className="landing-subtitle">
-              Transact securely on a public blockchain with absolute financial privacy. Enforce local compliance controls, prove treasury solvency, and manage audit disclosures using zero-knowledge proofs.
+              Settle a payment only after a cryptographic proof shows the recipient was checked. Running on Stellar Testnet.
             </p>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginTop: '2rem' }}>
@@ -128,7 +128,7 @@ export const LandingPage: React.FC = () => {
                   ) : notInstalled ? (
                     <>
                       <ExternalLink size={16} />
-                      <span>Install Freighter Extension</span>
+                      <span>Install Varial Extension</span>
                     </>
                   ) : (
                     <>
@@ -145,9 +145,9 @@ export const LandingPage: React.FC = () => {
                 <div className="animate-fade-in" style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '10px 14px', background: 'rgba(255, 152, 0, 0.06)', border: '1px solid rgba(255, 152, 0, 0.2)', borderRadius: '8px', maxWidth: '480px' }}>
                   <AlertTriangle size={14} style={{ color: '#ff9800', flexShrink: 0, marginTop: '2px' }} />
                   <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
-                    Freighter wallet extension is required. Install it from{' '}
-                    <a href="https://www.freighter.app/" target="_blank" rel="noopener noreferrer" style={{ color: '#ff9800', textDecoration: 'underline' }}>
-                      freighter.app
+                    The Varial wallet extension (formerly Freighter) is required. Install it from{' '}
+                    <a href="https://varialwallet.com/" target="_blank" rel="noopener noreferrer" style={{ color: '#ff9800', textDecoration: 'underline' }}>
+                      varialwallet.com
                     </a>
                     , then refresh this page.
                   </p>
@@ -163,56 +163,6 @@ export const LandingPage: React.FC = () => {
                   </p>
                 </div>
               )}
-            </div>
-          </div>
-
-          {/* Right Column: Visual Preview Card (Redacted styling) */}
-          <div className="landing-hero-preview">
-            <div className="card-premium accented landing-preview-card">
-              <div style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '1rem', marginBottom: '1.25rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--color-text-secondary)', letterSpacing: '0.05em' }}>
-                  SIMULATED LEDGER ENTRY
-                </span>
-                <span className="badge-proof" style={{ fontSize: '0.65rem' }}>
-                  zk_snark_proof_0x8f3c...
-                </span>
-              </div>
-
-              {/* Redacted Balance Element */}
-              <div style={{ marginBottom: '1.5rem' }}>
-                <span style={{ fontSize: '0.7rem', color: 'var(--color-text-muted)', display: 'block', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  Treasury Assets
-                </span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '0.25rem' }}>
-                  <span className="card-val" style={{ fontSize: '1.75rem', margin: 0, letterSpacing: '-0.02em' }}>
-                    <span className="redacted-blur" style={{ filter: 'blur(4px)' }}>$142,590,480.00</span>
-                    <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', fontWeight: 400 }}>(demo)</span>
-                  </span>
-                  <VerifiedBadge type="solvency" text="Solvency Verified" glow={false} />
-                </div>
-              </div>
-
-              {/* Redacted Transactions Table Row */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', backgroundColor: 'var(--bg-input)', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
-                <div style={{ display: 'flex', justifySelf: 'stretch', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-                  <span style={{ color: 'var(--color-text-secondary)' }}>Destination Address</span>
-                  <span style={{ color: 'var(--color-text-secondary)' }}>Amount (Redacted)</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.8rem' }}>GB...4ZK9</span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span className="redacted-dot-bar" style={{ width: '60px' }} />
-                    <span className="redacted-status" style={{ fontSize: '0.65rem', padding: '1px 4px' }}>
-                      Masked
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ marginTop: '1.25rem', fontSize: '0.75rem', color: 'var(--color-text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <Lock size={12} style={{ color: 'var(--color-accent)' }} />
-                <span>Balances are validated cryptographically without exposing quantities.</span>
-              </div>
             </div>
           </div>
 

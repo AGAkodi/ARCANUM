@@ -3,17 +3,20 @@ import { useSession } from '../context/SessionContext';
 import { VerifiedBadge } from '../components/VerifiedBadge';
 import { RedactedValue } from '../components/RedactedValue';
 import { ArrowUpRight, ArrowDownLeft, Shield, Eye, Network, ExternalLink } from 'lucide-react';
-import type { PaymentTransaction } from '../mocks/payments';
-import { isRealTxHash } from '../lib/useHorizon';
+import type { PaymentTransaction } from '../types/payments';
+import { isRealTxHash, useXlmBalance } from '../lib/useHorizon';
 import { explorerTxUrl } from '../config/contracts';
 
 export const DashboardOverview: React.FC = () => {
   const {
     payments,
     network,
+    walletAddress,
     setActiveTab,
     setSelectedTx
   } = useSession();
+
+  const liveBalance = useXlmBalance(walletAddress);
 
   const handleInspectTx = (tx: PaymentTransaction) => {
     setSelectedTx(tx);
@@ -30,7 +33,7 @@ export const DashboardOverview: React.FC = () => {
         <div>
           <h1 className="view-title">Institutional Overview</h1>
           <p className="view-desc">
-            Secure confidential transactions built on Stellar. Complete privacy enabled via zero-knowledge proofs.
+            Payments on Stellar Testnet that settle only after their proofs verify.
           </p>
         </div>
         
@@ -47,7 +50,7 @@ export const DashboardOverview: React.FC = () => {
             {network === 'testnet' ? 'Testnet' : 'Mainnet'}
           </span>
           <span style={{ fontSize: '0.65rem', color: 'var(--color-text-muted)' }}>
-            via Freighter
+            via Varial
           </span>
         </div>
       </div>
@@ -56,7 +59,7 @@ export const DashboardOverview: React.FC = () => {
       <div className="dashboard-grid">
         <div className="card-premium accented">
           <div className="card-header-flex">
-            <span className="card-label">Confidential Transfers</span>
+            <span className="card-label">Transfers</span>
             <div style={{ color: 'var(--color-accent)' }}>
               <ArrowUpRight size={20} />
             </div>
@@ -65,40 +68,38 @@ export const DashboardOverview: React.FC = () => {
             {totalCount} <span className="card-val-sub">transfers</span>
           </div>
           <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-            Every payment carries zero-knowledge proofs verified on Stellar. Addresses and call arguments remain visible on-chain today.
+            Every payment carries cryptographic proofs verified on Stellar. Addresses and call arguments remain visible on-chain today.
           </p>
         </div>
 
         <div className="card-premium">
           <div className="card-header-flex">
-            <span className="card-label">Compliance Status</span>
-            <VerifiedBadge type="verified" text="Active" />
+            <span className="card-label">Sanctions Screening</span>
+            <VerifiedBadge type="verified" text="Demo data" />
           </div>
-          <div className="card-val" style={{ color: 'var(--color-success)', textShadow: '0 0 10px rgba(0,230,118,0.2)' }}>
-            Compliant
-          </div>
+          {payments.length > 0 ? (
+            <div className="card-val" style={{ color: 'var(--color-success)', textShadow: '0 0 10px rgba(0,230,118,0.2)' }}>
+              Passed
+            </div>
+          ) : (
+            <div className="card-val">No checks yet</div>
+          )}
           <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-            Real-time OFAC / sanctions validation executed via zk-proof parameters.
+            Recipients are checked against a demo register, not the OFAC list.
           </p>
         </div>
 
         <div className="card-premium">
           <div className="card-header-flex">
             <span className="card-label">Treasury</span>
-            <VerifiedBadge type="solvency" text="Verified" />
           </div>
           <div className="card-val">
-            <RedactedValue 
-              value="$142,590,480.00" 
-              type="blur" 
-              badgeText="Solvent" 
-              allowReveal={true}
-              tooltipText="Proof of solvency verified: Assets exceed liabilities" 
-            />
-            <span style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)', fontWeight: 400 }}>(demo)</span>
+            {liveBalance
+              ? `${parseFloat(liveBalance).toLocaleString(undefined, { minimumFractionDigits: 2 })} XLM`
+              : 'No balance yet'}
           </div>
           <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-            Assets: Liabilities ratio verified without exposing exact ledger balance.
+            Your testnet wallet balance. It is public on Stellar.
           </p>
         </div>
       </div>
@@ -106,9 +107,9 @@ export const DashboardOverview: React.FC = () => {
       {/* Hero Call to Action Row */}
       <div className="card-premium" style={{ marginBottom: '2.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem', background: 'radial-gradient(ellipse at top right, rgba(0, 229, 255, 0.08), transparent)' }}>
         <div style={{ flex: 1, minWidth: '300px' }}>
-          <h2 style={{ fontSize: '1.15rem', fontWeight: 600, marginBottom: '0.5rem' }}>Send Confidential Transfer</h2>
+          <h2 style={{ fontSize: '1.15rem', fontWeight: 600, marginBottom: '0.5rem' }}>Send a Payment</h2>
           <p style={{ fontSize: '0.875rem', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
-            Submit a secure payment on Stellar. The transaction amount and recipient identity will be completely redacted from public ledgers, while remaining verified and audit-compliant.
+            The contract checks a screening proof before funds move. The recipient and amount will be public on Stellar.
           </p>
         </div>
         <button 
@@ -116,17 +117,14 @@ export const DashboardOverview: React.FC = () => {
           onClick={() => setActiveTab('send')}
         >
           <Shield size={16} />
-          Send Confidential Payment
+          Send Payment
         </button>
       </div>
 
       {/* Recent Payments Table */}
       <div className="table-container">
         <div className="table-header-bar">
-          <h3 className="table-title">Recent Confidential Ledger Transactions</h3>
-          <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', fontFamily: 'var(--font-mono)' }}>
-            Stellar testnet ledger index: #61892842
-          </span>
+          <h3 className="table-title">Recent Transactions</h3>
         </div>
         <div style={{ overflowX: 'auto' }}>
           <table className="custom-table">
@@ -135,12 +133,19 @@ export const DashboardOverview: React.FC = () => {
                 <th>ID & Time</th>
                 <th>Transfer Type</th>
                 <th>Counterparty</th>
-                <th>Amount (Redacted)</th>
+                <th>Amount</th>
                 <th>Compliance Proof</th>
                 <th>Explorer Comparison</th>
               </tr>
             </thead>
             <tbody>
+              {payments.length === 0 && (
+                <tr>
+                  <td colSpan={6} style={{ textAlign: 'center', color: 'var(--color-text-muted)', padding: '2rem' }}>
+                    No payments yet
+                  </td>
+                </tr>
+              )}
               {payments.map((tx) => (
                 <tr key={tx.id}>
                   <td>
@@ -175,14 +180,14 @@ export const DashboardOverview: React.FC = () => {
                     <RedactedValue 
                       value={`${tx.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })} ${tx.currency}`}
                       type="dotted"
-                      badgeText="Verified"
+                      badgeText="Masked on screen"
                       allowReveal={tx.complianceStatus === 'Compliant'}
                     />
                   </td>
                   <td>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <span className={`badge-status ${tx.complianceStatus.toLowerCase()}`}>
-                        {tx.complianceStatus === 'Compliant' ? 'Compliant' : tx.complianceStatus === 'Pending' ? 'Pending' : 'Failed'}
+                        {tx.complianceStatus === 'Compliant' ? 'Passed' : tx.complianceStatus === 'Pending' ? 'Pending' : 'Failed'}
                       </span>
                       {isRealTxHash(tx.stellarTxHash) && (
                         <a

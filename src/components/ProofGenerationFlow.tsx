@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { ShieldAlert, Cpu, Check, Loader2 } from 'lucide-react';
 import { stellarZkService } from '../services/stellarZkService';
 import { useSession } from '../context/SessionContext';
+import { describeFailure, type PaymentFailure } from '../lib/sendPayment';
 
 interface ProofGenerationFlowProps {
   recipient: string;
@@ -12,7 +13,7 @@ interface ProofGenerationFlowProps {
   memo: string;
   simulateFailure: boolean;
   onSuccess: (tx: any) => void;
-  onFailure: (errorMessage: string) => void;
+  onFailure: (failure: PaymentFailure) => void;
 }
 
 export type StepState = 'pending' | 'active' | 'complete' | 'failed';
@@ -39,16 +40,16 @@ export const ProofGenerationFlow: React.FC<ProofGenerationFlowProps> = ({
     {
       id: 0,
       label: 'Generating Compliance Proof',
-      subtext: 'Proving identity & SDN whitelist status without exposing public keys',
-      activeMessage: 'Hashing compliance credentials & querying OFAC SDN local Merkle trees...',
-      successMessage: 'Compliance proof compiled. Zero watchlist matches found.'
+      subtext: 'Proving the recipient is not on the demo sanctions register',
+      activeMessage: 'Hashing the recipient and checking it against the demo register...',
+      successMessage: 'Compliance proof generated. Recipient is not on the demo register.'
     },
     {
       id: 1,
-      label: 'Generating Confidential Amount Proof',
-      subtext: 'Proving positive range & asset limits without revealing quantities',
-      activeMessage: 'Assembling zk-SNARK constraint matrix for balance commitment range...',
-      successMessage: 'Range proof generated. Ledger balances validated.'
+      label: 'Generating Amount Proof',
+      subtext: 'Proving the amount is above zero and within the stated balance',
+      activeMessage: 'Building the range proof...',
+      successMessage: 'Range proof generated.'
     },
     {
       id: 2,
@@ -106,15 +107,16 @@ export const ProofGenerationFlow: React.FC<ProofGenerationFlowProps> = ({
         await new Promise((resolve) => setTimeout(resolve, 1200));
         if (!active) return;
         onSuccess(transaction);
-      } catch (err: any) {
+      } catch (err) {
+        const failure = describeFailure(err);
+        if (active) {
+          setStepStates((prev) => prev.map((s) => (s === 'active' ? 'failed' : s)));
+          setConsoleLog('Error: ' + failure.message);
+        }
         // Wait briefly so the user sees the fail state before transitioning to the error screen
         await new Promise((resolve) => setTimeout(resolve, 1500));
         if (!active) return;
-        onFailure(
-          err?.message?.includes('Compliance')
-            ? 'Compliance screening rejected recipient address (OFAC SDN matching flag).'
-            : err?.message || 'On-chain proof verification rejected.'
-        );
+        onFailure(failure);
       }
     };
 
@@ -196,10 +198,10 @@ export const ProofGenerationFlow: React.FC<ProofGenerationFlowProps> = ({
         <Cpu size={22} className="logo-icon" />
         <div>
           <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--color-text-primary)' }}>
-            Cryptographic ZK Proof Engine
+            Proof Generation
           </h3>
           <p style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-            Compiling and validating client transaction credentials locally...
+            Proofs are built in your browser, then checked by the contract.
           </p>
         </div>
       </div>

@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useSession } from '../context/SessionContext';
 import { Shield, Eye, CheckCircle2, Lock, ExternalLink } from 'lucide-react';
-import { VerifiedBadge } from '../components/VerifiedBadge';
 import { useHorizonTx, isRealTxHash } from '../lib/useHorizon';
 import { explorerTxUrl } from '../config/contracts';
 
@@ -16,7 +15,7 @@ export const ExplorerComparison: React.FC = () => {
   if (payments.length === 0) {
     return (
       <div className="animate-fade-in text-center" style={{ padding: '3rem' }}>
-        <p style={{ color: 'var(--color-text-secondary)' }}>No transactions found to compare.</p>
+        <p style={{ color: 'var(--color-text-secondary)' }}>No payments yet. Send one to compare your record with the public chain.</p>
       </div>
     );
   }
@@ -29,9 +28,9 @@ export const ExplorerComparison: React.FC = () => {
       {/* Title & Selector dropdown */}
       <div className="view-title-block" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem', marginBottom: '2rem' }}>
         <div>
-          <h1 className="view-title">Zero-Knowledge Ledger Explorer</h1>
+          <h1 className="view-title">What the Public Can See</h1>
           <p className="view-desc">
-            Toggle or compare side-by-side the difference between privilege-audited transaction records and raw blockchain ledgers.
+            Compare your own record of a payment with what anyone can read on Stellar.
           </p>
         </div>
 
@@ -78,7 +77,7 @@ export const ExplorerComparison: React.FC = () => {
           onClick={() => setMobileTab('institution')}
         >
           <Eye size={12} />
-          <span>Institution View</span>
+          <span>Your Record</span>
         </button>
         <button
           className={`header-nav-btn ${mobileTab === 'public' ? 'active' : ''}`}
@@ -90,8 +89,8 @@ export const ExplorerComparison: React.FC = () => {
         </button>
       </div>
 
-      <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.8rem' }}>
-        Illustration of the target privacy model. Today the recipient and amount are visible as call arguments on a block explorer.
+      <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.8rem', marginBottom: '1.5rem' }}>
+        Sender, recipient and amount are public today.
       </p>
 
       {/* Main Split-Screen Grid */}
@@ -105,7 +104,7 @@ export const ExplorerComparison: React.FC = () => {
           <div className="explorer-view-header institution" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Eye size={15} style={{ color: 'var(--color-accent)' }} />
-              <span style={{ fontSize: '0.8rem', fontWeight: 700 }}>Institution Audit Ledger</span>
+              <span style={{ fontSize: '0.8rem', fontWeight: 700 }}>Your Record</span>
             </div>
             <span 
               style={{ 
@@ -118,7 +117,7 @@ export const ExplorerComparison: React.FC = () => {
                 border: '1px solid var(--border-color)'
               }}
             >
-              Authenticated — Full Details Visible
+              Stored in this browser
             </span>
           </div>
 
@@ -167,7 +166,7 @@ export const ExplorerComparison: React.FC = () => {
             <div className="explorer-data-row">
               <span className="explorer-data-lbl">Clearing Status</span>
               <span style={{ fontSize: '0.85rem', color: 'var(--color-success)', display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
-                <CheckCircle2 size={13} /> Confirmed (Sanctions Check Passed)
+                <CheckCircle2 size={13} /> Settled (demo register check passed)
               </span>
             </div>
           </div>
@@ -237,26 +236,26 @@ export const ExplorerComparison: React.FC = () => {
             <div className="explorer-data-row">
               <span className="explorer-data-lbl">Sender Wallet</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span className="redacted-dot-bar" style={{ width: '120px' }} />
-                <VerifiedBadge type="shielded" text="Masked" glow={false} />
+                <span className="explorer-data-val mono" style={{ wordBreak: 'break-all' }}>{walletAddress ?? '—'}</span>
+                <span className="badge-status pending">Public</span>
               </div>
             </div>
 
             <div className="explorer-data-row">
               <span className="explorer-data-lbl">Recipient Destination</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span className="redacted-dot-bar" style={{ width: '120px' }} />
-                <VerifiedBadge type="shielded" text="Masked" glow={false} />
+                <span className="explorer-data-val mono" style={{ wordBreak: 'break-all' }}>{activeTx.counterparty}</span>
+                <span className="badge-status pending">Public</span>
               </div>
             </div>
 
             <div className="explorer-data-row">
               <span className="explorer-data-lbl">Transacted Amount</span>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span className="redacted-blur" style={{ filter: 'blur(5px)', fontSize: '0.9rem', color: 'var(--color-text-secondary)', userSelect: 'none' }}>
-                  •••••••••• {activeTx.currency}
+                <span className="explorer-data-val">
+                  {activeTx.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })} {activeTx.currency}
                 </span>
-                <VerifiedBadge type="verified" text="Verified" glow={true} />
+                <span className="badge-status pending">Public</span>
               </div>
             </div>
 
@@ -268,10 +267,10 @@ export const ExplorerComparison: React.FC = () => {
             </div>
 
             <div className="explorer-data-row">
-              <span className="explorer-data-lbl">ZK Proof Reference</span>
+              <span className="explorer-data-lbl">Proof Hash</span>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                 <span style={{ fontSize: '0.8rem', color: 'var(--color-success)', display: 'inline-flex', alignItems: 'center', gap: '4px', fontWeight: 600 }}>
-                  <CheckCircle2 size={13} strokeWidth={2.5} /> zk-SNARK proof validated
+                  <CheckCircle2 size={13} strokeWidth={2.5} /> Proof verified by contract
                 </span>
                 <span className="explorer-data-val mono" style={{ fontSize: '0.725rem', color: 'var(--color-text-muted)', background: 'var(--bg-input)', padding: '6px 10px', borderRadius: '4px', border: '1px solid var(--border-color)', marginTop: '4px', wordBreak: 'break-all' }}>
                   {activeTx.zkProofHash}
@@ -284,7 +283,7 @@ export const ExplorerComparison: React.FC = () => {
               <span className="badge-status compliant" style={{ fontSize: '0.7rem' }}>
                 {onChainTx
                   ? `CONFIRMED IN LEDGER #${onChainTx.ledger.toLocaleString()} (LIVE)`
-                  : 'VERIFIED & COMPLIANT'}
+                  : 'SUBMITTED ON TESTNET'}
               </span>
             </div>
           </div>
@@ -307,7 +306,7 @@ export const ExplorerComparison: React.FC = () => {
       >
         <div style={{ color: 'var(--color-accent)', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
           <Lock size={16} />
-          <span style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>ZK PRIVACY PAYOFF</span>
+          <span style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>WHAT THE CHAIN SHOWS</span>
         </div>
         
         <h2 
@@ -320,11 +319,11 @@ export const ExplorerComparison: React.FC = () => {
             letterSpacing: '-0.01em'
           }}
         >
-          "The chain confirms this payment is valid and compliant — without revealing who sent it, who received it, or how much moved."
+          The chain confirms that the payment&apos;s proofs passed. It also shows who sent it, who received it and how much moved.
         </h2>
         
         <p style={{ fontSize: '0.85rem', color: 'var(--color-text-secondary)', maxWidth: '620px', marginTop: '0.5rem', lineHeight: 1.6 }}>
-          By compiling zero-knowledge proofs locally, your transaction is mathematically guaranteed to have sufficient funds and pass sanctions checks before it ever leaves your machine.
+          The proofs show that the recipient is not on the demo register and that the amount matches the payment. They do not hide either one.
         </p>
       </div>
 
